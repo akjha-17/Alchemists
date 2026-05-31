@@ -1,18 +1,18 @@
 package omnibus.security
 
-default allow = false
-default reason = "Security gate evaluation pending"
+import rego.v1
 
-# Allow if no critical vulnerabilities
-allow {
+default allow := false
+default reason := "Security gate evaluation pending"
+
+allow if {
     input.critical_vulnerabilities == 0
 }
 
-# Deny if critical vulnerabilities exist
-reason = "BLOCKED: Critical security vulnerabilities detected. Fix required before deployment." {
+reason := "BLOCKED: Critical security vulnerabilities detected. Fix required before deployment." if {
     input.critical_vulnerabilities > 0
 }
 
-reason = "Security gate passed — no critical vulnerabilities" {
+reason := "Security gate passed — no critical vulnerabilities" if {
     input.critical_vulnerabilities == 0
 }

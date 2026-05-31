@@ -1,17 +1,18 @@
 package omnibus.testing
 
-default allow = false
-default reason = "Testing gate evaluation pending"
+import rego.v1
 
-# Allow if coverage meets threshold
-allow {
+default allow := false
+default reason := "Testing gate evaluation pending"
+
+allow if {
     input.coverage >= 80
 }
 
-reason = sprintf("BLOCKED: Test coverage %v%% is below required 80%% threshold", [input.coverage]) {
+reason := sprintf("BLOCKED: Test coverage %v%% is below required 80%% threshold", [input.coverage]) if {
     input.coverage < 80
 }
 
-reason = sprintf("Testing gate passed — coverage at %v%%", [input.coverage]) {
+reason := sprintf("Testing gate passed — coverage at %v%%", [input.coverage]) if {
     input.coverage >= 80
 }

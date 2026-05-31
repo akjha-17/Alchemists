@@ -1,19 +1,20 @@
 package omnibus.actions
 
-default allow = true
-default reason = "Action permitted by default policy"
+import rego.v1
 
-# Block actions from unknown agents
-deny {
-    not valid_agents[input.source_agent]
-}
+default allow := true
+default reason := "Action permitted by default policy"
 
 valid_agents := {"WIConstructor", "PromptEngineer", "FunctionalReviewer", "SecurityReviewer", "TestCaseConstructor", "Documentor", "ReleasePlanner", "LogAnalyzer"}
 
-allow = false {
+deny if {
+    not valid_agents[input.source_agent]
+}
+
+allow := false if {
     deny
 }
 
-reason = "Unknown agent — action blocked" {
+reason := "Unknown agent — action blocked" if {
     deny
 }
