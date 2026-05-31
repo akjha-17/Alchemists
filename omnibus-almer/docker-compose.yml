@@ -1,0 +1,64 @@
+version: "3.9"
+
+services:
+  neo4j:
+    image: neo4j:5-community
+    container_name: omnibus-neo4j
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      - NEO4J_AUTH=neo4j/omnibus2026
+      - NEO4J_PLUGINS=["apoc"]
+    volumes:
+      - neo4j_data:/data
+      - ./neo4j/seed:/var/lib/neo4j/import
+    healthcheck:
+      test: ["CMD", "cypher-shell", "-u", "neo4j", "-p", "omnibus2026", "RETURN 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  opa:
+    image: openpolicyagent/opa:latest
+    container_name: omnibus-opa
+    ports:
+      - "8181:8181"
+    command: run --server --addr :8181 /policies
+    volumes:
+      - ./opa/policies:/policies
+
+  backend:
+    build: ./backend
+    container_name: omnibus-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - NEO4J_URI=bolt://neo4j:7687
+      - NEO4J_USER=neo4j
+      - NEO4J_PASSWORD=omnibus2026
+      - OPA_URL=http://opa:8181
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-sk-placeholder}
+      - ADO_ORG_URL=${ADO_ORG_URL:-https://dev.azure.com/omnibus-demo}
+      - ADO_PAT=${ADO_PAT:-placeholder}
+      - ADO_PROJECT=${ADO_PROJECT:-OmnibusDemo}
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      opa:
+        condition: service_started
+    volumes:
+      - ./backend:/app
+
+  frontend:
+    build: ./frontend
+    container_name: omnibus-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    depends_on:
+      - backend
+
+volumes:
+  neo4j_data:
