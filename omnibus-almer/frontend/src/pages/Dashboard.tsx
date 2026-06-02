@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bot, Database, Shield, Activity, GitBranch, AlertTriangle, CheckCircle2, XCircle } from 'lucide-react'
 import { api } from '../lib/api'
+import LiveGovernanceDemo from '../components/LiveGovernanceDemo'
 
 export default function Dashboard() {
   const [stats, setStats] = useState<any>(null)
@@ -107,6 +108,9 @@ export default function Dashboard() {
           <div className="text-xs text-red-400 mt-1">High risk detected</div>
         </div>
       </div>
+
+      {/* Live Governance Demo */}
+      <LiveGovernanceDemo />
 
       {/* Recent Activity */}
       <div className="glass-card p-6">

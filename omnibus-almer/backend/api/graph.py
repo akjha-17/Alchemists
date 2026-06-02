@@ -86,3 +86,43 @@ async def get_iterations():
     ORDER BY iter.start_date DESC
     """
     return graph_service.execute_query(query)
+
+
+# --- LIVE GOVERNANCE DEMO ENDPOINTS ---
+
+@router.post("/inject-critical-finding")
+async def inject_critical_finding(pr_id: str = "PR-450"):
+    """
+    Inject a Critical SecurityFinding into the graph attached to a method
+    changed by the given PR. Used to demonstrate live OPA gating —
+    after injection, SecurityReviewer will detect it and OPA will DENY
+    the resulting action.
+    """
+    query = """
+    MATCH (pr:PullRequest {id: $pr_id})-[:CONTAINS_COMMIT]->(c:Commit)-[:CHANGED_FILE]->(f:File)-[:CONTAINS]->(cls:Class)-[:CONTAINS]->(m:Method)
+    WITH m LIMIT 1
+    CREATE (sf:SecurityFinding {
+        rule_id: 'INJECTED_DEMO_CRITICAL',
+        severity: 'Critical',
+        line_number: 999,
+        status: 'Open',
+        source: 'LiveDemo',
+        injected: true
+    })
+    CREATE (m)-[:HAS_FINDING]->(sf)
+    RETURN m.name AS method_name, sf.rule_id AS rule, sf.severity AS severity
+    """
+    result = graph_service.execute_write(query, {"pr_id": pr_id})
+    return {"injected": True, "pr_id": pr_id, "result": result}
+
+
+@router.delete("/injected-findings")
+async def clear_injected_findings():
+    """Remove all injected demo SecurityFindings."""
+    query = """
+    MATCH (sf:SecurityFinding {injected: true})
+    DETACH DELETE sf
+    RETURN count(sf) AS removed
+    """
+    result = graph_service.execute_write(query)
+    return {"cleared": True, "result": result}

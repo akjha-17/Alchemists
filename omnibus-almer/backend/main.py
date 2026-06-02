@@ -40,4 +40,11 @@ async def root():
 
 @app.get("/health")
 async def health():
-    return {"status": "healthy", "service": "omnibus-backend"}
+    from core.llm_service import llm_service
+    from core.graph_service import graph_service
+    return {
+        "status": "healthy",
+        "service": "omnibus-backend",
+        "llm_provider": llm_service.provider,
+        "graph_mode": "demo" if graph_service._demo_mode else "live",
+    }

@@ -1,35 +1,90 @@
 import openai
+import logging
 from config import settings
+
+logger = logging.getLogger(__name__)
 
 
 class LLMService:
     def __init__(self):
-        self.client = openai.OpenAI(api_key=settings.OPENAI_API_KEY) if settings.OPENAI_API_KEY else None
+        self.azure_client = None
+        self.openai_client = None
+        self.provider = "mock"
+
+        # Prefer Azure OpenAI when configured
+        if settings.AZURE_OPENAI_API_KEY and settings.AZURE_OPENAI_ENDPOINT and settings.AZURE_OPENAI_DEPLOYMENT:
+            try:
+                self.azure_client = openai.AzureOpenAI(
+                    api_key=settings.AZURE_OPENAI_API_KEY,
+                    azure_endpoint=settings.AZURE_OPENAI_ENDPOINT,
+                    api_version=settings.AZURE_OPENAI_API_VERSION,
+                )
+                self.provider = "azure"
+                logger.info("LLM provider: Azure OpenAI (deployment=%s)", settings.AZURE_OPENAI_DEPLOYMENT)
+            except Exception as e:
+                logger.warning("Azure OpenAI init failed: %s", e)
+
+        # Fallback to standard OpenAI
+        if not self.azure_client and settings.OPENAI_API_KEY:
+            try:
+                self.openai_client = openai.OpenAI(api_key=settings.OPENAI_API_KEY)
+                self.provider = "openai"
+                logger.info("LLM provider: OpenAI (model=%s)", settings.OPENAI_MODEL)
+            except Exception as e:
+                logger.warning("OpenAI init failed: %s", e)
+
+        if self.provider == "mock":
+            logger.warning("LLM provider: MOCK — no API key configured")
 
     async def generate(self, system_prompt: str, user_prompt: str, temperature: float = 0.3) -> dict:
-        if not self.client:
-            return {
-                "response": self._mock_response(user_prompt),
-                "tokens": {"input": 0, "output": 0},
-                "model": "mock",
-            }
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ]
 
-        response = self.client.chat.completions.create(
-            model=settings.OPENAI_MODEL,
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-            temperature=temperature,
-        )
+        # Try Azure first
+        if self.azure_client:
+            try:
+                response = self.azure_client.chat.completions.create(
+                    model=settings.AZURE_OPENAI_DEPLOYMENT,
+                    messages=messages,
+                    temperature=temperature,
+                )
+                return {
+                    "response": response.choices[0].message.content,
+                    "tokens": {
+                        "input": response.usage.prompt_tokens,
+                        "output": response.usage.completion_tokens,
+                    },
+                    "model": f"azure/{settings.AZURE_OPENAI_DEPLOYMENT}",
+                }
+            except Exception as e:
+                logger.warning("Azure call failed (%s), falling back to OpenAI/mock", e)
 
+        # Try OpenAI
+        if self.openai_client:
+            try:
+                response = self.openai_client.chat.completions.create(
+                    model=settings.OPENAI_MODEL,
+                    messages=messages,
+                    temperature=temperature,
+                )
+                return {
+                    "response": response.choices[0].message.content,
+                    "tokens": {
+                        "input": response.usage.prompt_tokens,
+                        "output": response.usage.completion_tokens,
+                    },
+                    "model": settings.OPENAI_MODEL,
+                }
+            except Exception as e:
+                logger.warning("OpenAI call failed (%s), falling back to mock", e)
+
+        # Mock fallback
         return {
-            "response": response.choices[0].message.content,
-            "tokens": {
-                "input": response.usage.prompt_tokens,
-                "output": response.usage.completion_tokens,
-            },
-            "model": response.model,
+            "response": self._mock_response(user_prompt),
+            "tokens": {"input": 0, "output": 0},
+            "model": "mock",
         }
 
     def _mock_response(self, prompt: str) -> str:

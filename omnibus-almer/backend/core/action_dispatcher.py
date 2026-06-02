@@ -27,12 +27,16 @@ class ActionDispatcher:
         # 1. Determine which policy to evaluate
         policy_name = ACTION_POLICY_MAP.get(action.action_type, "omnibus/actions")
 
-        # 2. Build policy input
+        # 2. Build policy input — surface payload + metadata fields at top level
+        #    so Rego rules can read `input.critical_vulnerabilities`, `input.coverage`,
+        #    `input.qa_approved`, etc. directly.
         policy_input = {
             "action_type": action.action_type,
             "source_agent": action.source_agent,
             "payload": action.payload,
             "metadata": action.metadata,
+            **{k: v for k, v in (action.payload or {}).items() if not isinstance(v, (dict, list))},
+            **{k: v for k, v in (action.metadata or {}).items() if not isinstance(v, (dict, list))},
         }
 
         # 3. Evaluate policy via OPA

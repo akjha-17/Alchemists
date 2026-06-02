@@ -66,5 +66,6 @@ class AgentResponse(BaseModel):
     result: Any = None
     action: Optional[Action] = None
     policy_evaluation: Optional[PolicyEvaluation] = None
+    execution_result: str = ""
     execution_record_id: str = ""
     error: str = ""

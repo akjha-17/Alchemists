@@ -35,12 +35,20 @@ class BaseAgent(ABC):
             record.prompt = prompt
 
             # 3. Invoke LLM (optional)
-            llm_result = {"response": "", "tokens": {"input": 0, "output": 0}}
+            llm_result = {"response": "", "tokens": {"input": 0, "output": 0}, "model": "none"}
             if self.requires_llm and prompt:
                 llm_result = await llm_service.generate(
                     system_prompt=self._get_system_prompt(),
                     user_prompt=prompt,
                 )
+                # When LLM is in mock mode, surface the real graph-derived prompt
+                # instead of canned template output so judges see live, varied data.
+                if llm_result.get("model") == "mock":
+                    llm_result["response"] = (
+                        f"{prompt}\n\n---\n"
+                        f"_Generated from {len(graph_context)} graph records via Cypher traversal. "
+                        f"Set `OPENAI_API_KEY` in `.env` to enable AI-generated narrative on top of this context._"
+                    )
                 record.llm_response = llm_result["response"]
                 record.tokens = llm_result["tokens"]
 
@@ -64,6 +72,7 @@ class BaseAgent(ABC):
                 result=llm_result["response"] or self._format_result(graph_context),
                 action=action,
                 policy_evaluation=evaluation,
+                execution_result=exec_result,
                 execution_record_id=record.id,
             )
 
