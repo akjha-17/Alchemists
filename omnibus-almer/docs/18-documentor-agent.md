@@ -18,7 +18,7 @@ The Documentor Agent helps ensure that business, architecture, operational, and 
 
 ### Agent Category
 
-Release Engineering Agent
+Business Analysis Agent
 
 ---
 
