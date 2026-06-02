@@ -15,6 +15,9 @@ downloads/
 eggs/
 .eggs/
 lib/
+# Keep frontend source libs trackable (Vite app code)
+!omnibus-almer/frontend/src/lib/
+!omnibus-almer/frontend/src/lib/**
 lib64/
 parts/
 sdist/
