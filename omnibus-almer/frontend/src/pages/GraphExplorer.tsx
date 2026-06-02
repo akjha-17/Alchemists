@@ -1,0 +1,182 @@
+import { useEffect, useState } from 'react'
+import { Database, GitBranch, FileCode, Bug, Shield, Layers } from 'lucide-react'
+import { api } from '../lib/api'
+
+export default function GraphExplorer() {
+  const [stats, setStats] = useState<any>(null)
+  const [workItems, setWorkItems] = useState<any[]>([])
+  const [selectedWI, setSelectedWI] = useState<string | null>(null)
+  const [traceability, setTraceability] = useState<any[]>([])
+  const [findings, setFindings] = useState<any[]>([])
+  const [tab, setTab] = useState<'overview' | 'workitems' | 'security' | 'traceability'>('overview')
+
+  useEffect(() => {
+    Promise.all([
+      api.getGraphStats(),
+      api.getWorkItems(),
+      api.getSecurityFindings(),
+    ]).then(([s, wi, sf]) => {
+      setStats(s)
+      setWorkItems(wi)
+      setFindings(sf)
+    })
+  }, [])
+
+  const loadTraceability = async (wiId: string) => {
+    setSelectedWI(wiId)
+    const data = await api.getWorkItemDetail(wiId)
+    setTraceability(data)
+    setTab('traceability')
+  }
+
+  const severityColor: Record<string, string> = {
+    Critical: 'text-red-400 bg-red-500/10',
+    High: 'text-orange-400 bg-orange-500/10',
+    Medium: 'text-amber-400 bg-amber-500/10',
+    Low: 'text-green-400 bg-green-500/10',
+  }
+
+  return (
+    <div className="space-y-8 animate-fade-in">
+      <div>
+        <h1 className="text-3xl font-bold text-white">Knowledge Graph</h1>
+        <p className="text-omnibus-muted mt-1">
+          Omnibus Oracle — the interconnected memory driving all agent intelligence
+        </p>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex gap-2 border-b border-omnibus-border/30 pb-2">
+        {(['overview', 'workitems', 'security', 'traceability'] as const).map((t) => (
+          <button
+            key={t}
+            onClick={() => setTab(t)}
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+              tab === t ? 'bg-omnibus-accent/10 text-omnibus-accent border border-omnibus-accent/20' : 'text-omnibus-muted hover:text-white hover:bg-white/5'
+            }`}
+          >
+            {t.charAt(0).toUpperCase() + t.slice(1)}
+          </button>
+        ))}
+      </div>
+
+      {/* Overview Tab */}
+      {tab === 'overview' && stats && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="glass-card p-6">
+            <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+              <Layers className="w-5 h-5 text-cyan-400" /> Node Types
+            </h3>
+            <div className="space-y-2">
+              {stats.nodes?.map((n: any) => (
+                <div key={n.label} className="flex items-center justify-between p-2 rounded-lg bg-omnibus-bg/30">
+                  <span className="text-sm text-white">{n.label}</span>
+                  <span className="text-sm font-mono text-cyan-400">{n.count}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="glass-card p-6">
+            <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+              <GitBranch className="w-5 h-5 text-purple-400" /> Relationship Types
+            </h3>
+            <div className="space-y-2">
+              {stats.relationships?.map((r: any) => (
+                <div key={r.type} className="flex items-center justify-between p-2 rounded-lg bg-omnibus-bg/30">
+                  <span className="text-sm text-white font-mono">{r.type}</span>
+                  <span className="text-sm font-mono text-purple-400">{r.count}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Work Items Tab */}
+      {tab === 'workitems' && (
+        <div className="glass-card p-6">
+          <div className="space-y-3">
+            {workItems.map((wi) => (
+              <div
+                key={wi.id}
+                className="flex items-center gap-4 p-4 rounded-xl bg-omnibus-bg/30 hover:bg-omnibus-bg/50 transition-colors cursor-pointer border border-transparent hover:border-omnibus-accent/20"
+                onClick={() => loadTraceability(wi.id)}
+              >
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                  wi.type === 'Bug' ? 'bg-red-500/10' : wi.type === 'Feature' ? 'bg-indigo-500/10' : 'bg-cyan-500/10'
+                }`}>
+                  {wi.type === 'Bug' ? <Bug className="w-5 h-5 text-red-400" /> : <FileCode className="w-5 h-5 text-indigo-400" />}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-medium text-white">{wi.id}: {wi.title}</div>
+                  <div className="text-xs text-omnibus-muted mt-1 truncate">{wi.description}</div>
+                </div>
+                <span className={`badge ${
+                  wi.state === 'Done' ? 'badge-success' : wi.state === 'Active' ? 'badge-warning' : 'badge-info'
+                }`}>
+                  {wi.state}
+                </span>
+                <span className="text-xs text-omnibus-muted">{wi.iteration}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Security Tab */}
+      {tab === 'security' && (
+        <div className="glass-card p-6">
+          <div className="space-y-3">
+            {findings.map((f, i) => (
+              <div key={i} className="flex items-center gap-4 p-4 rounded-xl bg-omnibus-bg/30 border border-omnibus-border/20">
+                <div className={`px-3 py-1 rounded-lg text-xs font-bold ${severityColor[f.severity] || 'text-gray-400'}`}>
+                  {f.severity}
+                </div>
+                <div className="flex-1">
+                  <div className="text-sm font-medium text-white">{f.rule}</div>
+                  <div className="text-xs text-omnibus-muted mt-1">
+                    {f.class_name}.{f.method}() • {f.file} (line {f.line})
+                  </div>
+                </div>
+                <span className="text-xs text-omnibus-muted">{f.source}</span>
+                <span className={f.status === 'Fixed' ? 'badge-success' : 'badge-danger'}>
+                  {f.status}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Traceability Tab */}
+      {tab === 'traceability' && (
+        <div className="glass-card p-6">
+          <h3 className="text-lg font-semibold text-white mb-4">
+            Traceability Chain — {selectedWI}
+          </h3>
+          {traceability.length === 0 ? (
+            <p className="text-omnibus-muted">Select a work item to view its traceability chain.</p>
+          ) : (
+            <div className="space-y-4">
+              {traceability.map((t, i) => (
+                <div key={i} className="relative pl-8 pb-4 border-l-2 border-omnibus-accent/30 last:border-l-0">
+                  <div className="absolute left-[-5px] top-1 w-2.5 h-2.5 rounded-full bg-omnibus-accent" />
+                  <div className="p-4 rounded-xl bg-omnibus-bg/30 border border-omnibus-border/20 space-y-1">
+                    {t.wi_title && <div className="text-sm text-white">📋 <strong>Work Item:</strong> {t.wi_title}</div>}
+                    {t.doc_section && <div className="text-sm text-cyan-400">📄 <strong>Doc:</strong> {t.doc_section}</div>}
+                    {t.pr_title && <div className="text-sm text-purple-400">🔀 <strong>PR:</strong> {t.pr_title}</div>}
+                    {t.commit_hash && <div className="text-sm text-amber-400">💾 <strong>Commit:</strong> {t.commit_hash} — {t.commit_message}</div>}
+                    {t.file_path && <div className="text-sm text-green-400">📁 <strong>File:</strong> {t.file_path}</div>}
+                    {t.method_name && <div className="text-sm text-pink-400">⚡ <strong>Method:</strong> {t.class_name}.{t.method_name}()</div>}
+                    {t.test_name && <div className="text-sm text-emerald-400">✅ <strong>Test:</strong> {t.test_name}</div>}
+                    {t.security_finding && <div className="text-sm text-red-400">🛡️ <strong>Finding:</strong> {t.security_finding}</div>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
