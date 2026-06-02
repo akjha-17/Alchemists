@@ -32,6 +32,7 @@ The agent establishes traceability between:
 * Pipelines
 * Build Artifacts
 * Releases
+* Flows
 
 ---
 
@@ -62,6 +63,8 @@ The agent retrieves:
 * Commits
 * Changed Files
 * Changed Folders
+* Methods
+* Flows
 * Pipelines
 * Build Artifacts
 
@@ -209,13 +212,9 @@ Retrieve the most recently produced Artifact.
 Artifacts are identified through:
 
 Pipeline
-
 ↓
-
 PRODUCED
-
 ↓
-
 Artifact
 
 ordered by produced timestamp.
@@ -224,7 +223,27 @@ Remove duplicates.
 
 ---
 
-#### Step 5 - Create Release
+#### Step 5 - Identify Impacted Flows
+
+Traverse:
+
+Commits
+   ↓
+Methods
+   ↓
+Flows
+
+Collect:
+
+Distinct Flows
+
+Remove duplicates.
+
+These Flows represent business capabilities potentially affected by the Release.
+
+---
+
+#### Step 6 - Create Release
 
 Create:
 
@@ -236,12 +255,13 @@ Link:
 * Bugs
 * Pipelines
 * Artifacts
+* Flows
 
 to the Release.
 
 ---
 
-#### Step 6 - Generate Release Notes
+#### Step 7 - Generate Release Notes
 
 Generate Release Notes using:
 
@@ -254,7 +274,7 @@ This step uses LLM reasoning.
 
 ---
 
-#### Step 7 - Persist Release Information
+#### Step 8 - Persist Release Information
 
 Create:
 
@@ -276,6 +296,8 @@ The Release Manager Agent requires access to:
 * Commit
 * File
 * Folder
+* Method
+* Flow
 * Pipeline
 * Artifact
 * Release
@@ -304,12 +326,12 @@ Iteration
           Files / Folders
                  |
                  v
-             Pipelines
-                 |
-                 v
-             Artifacts
-                 |
-                 v
+                 +----------------- Pipelines
+                 |                      |
+                 +------ Methods        v
+                 |          |       Artifacts
+                 |          v
+                 v        Flows
               Release
                  |
                  v
@@ -576,6 +598,8 @@ LINK_BUGS
 LINK_PIPELINES
 
 LINK_ARTIFACTS
+
+LINK_FLOWS
 
 STORE_RELEASE_NOTES
 
