@@ -1,7 +1,7 @@
 import { Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout'
 import Dashboard from './pages/Dashboard'
-import AgentsPage from './pages/AgentsPage'
+import AgentsPage from './pages/AgentsPageNew'
 import AgentExecute from './pages/AgentExecute'
 import LogsPage from './pages/LogsPage'
 import PoliciesPage from './pages/PoliciesPage'

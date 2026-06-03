@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from api.agents import router as agents_router
+from api.agent_registry import router as registry_router
 from api.logs import router as logs_router
 from api.policies import router as policies_router
 from api.graph import router as graph_router
@@ -20,6 +21,7 @@ app.add_middleware(
 )
 
 app.include_router(agents_router)
+app.include_router(registry_router)
 app.include_router(logs_router)
 app.include_router(policies_router)
 app.include_router(graph_router)

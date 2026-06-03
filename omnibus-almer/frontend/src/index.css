@@ -85,3 +85,22 @@
     @apply absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-omnibus-accent/50 to-transparent;
   }
 }
+
+@layer utilities {
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+  .animate-glow-pulse {
+    animation: glow-pulse 3s ease-in-out infinite;
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(99,102,241,0.3)); }
+  50% { filter: drop-shadow(0 0 20px rgba(99,102,241,0.6)); }
+}

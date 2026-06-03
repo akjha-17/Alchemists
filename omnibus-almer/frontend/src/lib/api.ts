@@ -55,4 +55,42 @@ export const api = {
 
   // Health
   getHealth: () => fetchApi<any>('/health'),
+
+  // Agent Registry — dynamic agents
+  registerAgent: (data: {
+    name: string
+    display_name?: string
+    description?: string
+    execution_mode?: string
+    trigger?: string
+    input_requirements?: string[]
+    policy_gate?: string
+    position_after?: string
+    position_before?: string
+    system_prompt?: string
+  }) =>
+    fetchApi<any>('/api/agents/registry/register', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  unregisterAgent: (agentId: string) =>
+    fetchApi<any>(`/api/agents/registry/${encodeURIComponent(agentId)}`, {
+      method: 'DELETE',
+    }),
+
+  updateSubAgents: (agentId: string, subAgents: { id: string; name: string; description: string; connected_to: string[] }[]) =>
+    fetchApi<any>(`/api/agents/registry/${encodeURIComponent(agentId)}/sub-agents`, {
+      method: 'PUT',
+      body: JSON.stringify({ sub_agents: subAgents }),
+    }),
+
+  getSubAgents: (agentId: string) =>
+    fetchApi<any[]>(`/api/agents/registry/${encodeURIComponent(agentId)}/sub-agents`),
+
+  executeSubAgents: (agentName: string, inputData: any) =>
+    fetchApi<any>(`/api/agents/execute/${encodeURIComponent(agentName)}/sub-agents`, {
+      method: 'POST',
+      body: JSON.stringify(inputData),
+    }),
 };
