@@ -610,26 +610,17 @@ WorkItem nodes act as one of the primary anchors of the Knowledge Graph and serv
 
 ### Properties
 
-| Property            | Type     | Description                                                 |
-| ------------------- | -------- | ----------------------------------------------------------- |
-| work_item_id        | String   | Unique work item identifier                                 |
-| title               | String   | Work item title                                             |
-| description         | String   | Detailed work item description                              |
-| acceptance_criteria | String   | Acceptance criteria                                         |
-| work_item_type      | String   | Feature, User Story, Task, Enhancement, Technical Debt etc. |
-| state               | String   | Current work item state                                     |
-| priority            | Integer  | Delivery priority                                           |
-| story_points        | Integer  | Estimated effort                                            |
-| assigned_to         | String   | Assigned owner                                              |
-| created_by          | String   | Work item creator                                           |
-| created_date        | DateTime | Creation timestamp                                          |
-| updated_date        | DateTime | Last update timestamp                                       |
-| closed_date         | DateTime | Closure timestamp                                           |
-| iteration_path      | String   | Azure DevOps iteration path                                 |
-| area_path           | String   | Azure DevOps area path                                      |
-| tags                | String[] | Associated tags                                             |
-| url                 | String   | Source system URL                                           |
-| embedding_vector    | Vector   | Semantic search embedding                                   |
+| Property            | Type    | Description                                                 |
+| ------------------- | ------- | ----------------------------------------------------------- |
+| work_item_id        | String  | Unique work item identifier                                 |
+| title               | String  | Work item title                                             |
+| description         | String  | Detailed work item description                              |
+| acceptance_criteria | String  | Acceptance criteria                                         |
+| work_item_type      | String  | Feature, User Story, Task, Enhancement, Technical Debt etc. |
+| state               | String  | Current work item state                                     |
+| priority            | Integer | Delivery priority                                           |
+| url                 | String  | Source system URL                                           |
+| embedding_vector    | Vector  | Semantic search embedding                                   |
 
 ### Example
 
@@ -664,27 +655,19 @@ Bugs are intentionally modeled separately from WorkItems because they frequently
 
 ### Properties
 
-| Property            | Type     | Description                 |
-| ------------------- | -------- | --------------------------- |
-| bug_id              | String   | Unique bug identifier       |
-| title               | String   | Bug title                   |
-| description         | String   | Bug description             |
-| acceptance_criteria | String   | Definition of resolution    |
-| severity            | String   | Critical, High, Medium, Low |
-| priority            | Integer  | Resolution priority         |
-| state               | String   | Current bug state           |
-| assigned_to         | String   | Assigned owner              |
-| created_by          | String   | Bug creator                 |
-| created_date        | DateTime | Creation timestamp          |
-| updated_date        | DateTime | Last update timestamp       |
-| closed_date         | DateTime | Closure timestamp           |
-| iteration_path      | String   | Azure DevOps iteration path |
-| area_path           | String   | Azure DevOps area path      |
-| root_cause_analysis | String   | RCA information             |
-| resolution          | String   | Resolution summary          |
-| tags                | String[] | Associated tags             |
-| url                 | String   | Source system URL           |
-| embedding_vector    | Vector   | Semantic search embedding   |
+| Property            | Type   | Description                 |
+| ------------------- | ------ | --------------------------- |
+| bug_id              | String | Unique bug identifier       |
+| title               | String | Bug title                   |
+| description         | String | Bug description             |
+| acceptance_criteria | String | Definition of resolution    |
+| severity            | String | Critical, High, Medium, Low |
+| state               | String | Current bug state           |
+| root_cause_analysis | String | RCA information             |
+| resolution          | String | Resolution summary          |
+| url                 | String | Source system URL           |
+| embedding_vector    | Vector | Semantic search embedding   |
+
 
 ### Example
 
@@ -747,18 +730,17 @@ Pull Requests act as the primary review boundary for Functional Reviewer and Sec
 
 ### Properties
 
-| Property       | Type     | Description                    |
-| -------------- | -------- | ------------------------------ |
-| pr_id          | String   | Unique Pull Request identifier |
-| title          | String   | Pull Request title             |
-| description    | String   | Pull Request description       |
-| status         | String   | Active, Completed, Abandoned   |
-| source_branch  | String   | Source branch                  |
-| target_branch  | String   | Target branch                  |
-| created_by     | String   | Pull Request creator           |
-| created_date   | DateTime | Creation timestamp             |
-| completed_date | DateTime | Completion timestamp           |
-| url            | String   | Source system URL              |
+| Property      | Type   | Description                                     |
+| ------------- | ------ | ----------------------------------------------- |
+| pr_id         | String | Unique Pull Request identifier                  |
+| title         | String | Pull Request title                              |
+| description   | String | Pull Request description                        |
+| status        | String | Active, Completed, Abandoned                    |
+| source_branch | String | Source branch                                   |
+| target_branch | String | Target branch                                   |
+| diff_summary  | String | Consolidated code changes used by review agents |
+| url           | String | Source system URL                               |
+
 
 ### Example
 
@@ -918,9 +900,6 @@ Document nodes provide organizational structure and ownership for documentation 
 | title         | String   | Document title                                                         |
 | document_type | String   | Architecture, Business, Operational, Runbook, Wiki, Specification etc. |
 | source_system | String   | SharePoint, Azure DevOps Wiki, Confluence etc.                         |
-| author        | String   | Document author                                                        |
-| created_date  | DateTime | Creation timestamp                                                     |
-| updated_date  | DateTime | Last update timestamp                                                  |
 | version       | String   | Document version                                                       |
 | url           | String   | Source system URL                                                      |
 
@@ -1112,16 +1091,14 @@ Test Suites provide the primary organizational structure for enterprise testing 
 
 ### Properties
 
-| Property     | Type     | Description                                                |
-| ------------ | -------- | ---------------------------------------------------------- |
-| suite_id     | String   | Unique test suite identifier                               |
-| name         | String   | Test suite name                                            |
-| description  | String   | Test suite description                                     |
-| test_type    | String   | Functional, Regression, Integration, UAT, Performance etc. |
-| owner        | String   | Responsible team or owner                                  |
-| created_date | DateTime | Creation timestamp                                         |
-| updated_date | DateTime | Last update timestamp                                      |
-| url          | String   | Source system URL                                          |
+| Property    | Type   | Description                                                |
+| ----------- | ------ | ---------------------------------------------------------- |
+| suite_id    | String | Unique test suite identifier                               |
+| name        | String | Test suite name                                            |
+| description | String | Test suite description                                     |
+| test_type   | String | Functional, Regression, Integration, UAT, Performance etc. |
+| url         | String | Source system URL                                          |
+
 
 ### Example
 
@@ -1150,20 +1127,17 @@ The Regression Planner Agent identifies existing Test Cases for execution, while
 
 ### Properties
 
-| Property        | Type     | Description                  |
-| --------------- | -------- | ---------------------------- |
-| test_case_id    | String   | Unique test case identifier  |
-| title           | String   | Test case title              |
-| description     | String   | Test case description        |
-| preconditions   | String   | Required preconditions       |
-| steps           | String   | Test execution steps         |
-| expected_result | String   | Expected outcome             |
-| priority        | Integer  | Execution priority           |
-| state           | String   | Active, Draft, Obsolete etc. |
-| owner           | String   | Responsible owner            |
-| created_date    | DateTime | Creation timestamp           |
-| updated_date    | DateTime | Last update timestamp        |
-| url             | String   | Source system URL            |
+| Property        | Type    | Description                 |
+| --------------- | ------- | --------------------------- |
+| test_case_id    | String  | Unique test case identifier |
+| title           | String  | Test case title             |
+| description     | String  | Test case description       |
+| preconditions   | String  | Required preconditions      |
+| steps           | String  | Test execution steps        |
+| expected_result | String  | Expected outcome            |
+| priority        | Integer | Execution priority          |
+| url             | String  | Source system URL           |
+
 
 ### Example
 
@@ -1280,21 +1254,20 @@ SecurityIssue nodes provide the primary mechanism for connecting security intell
 
 ### Properties
 
-| Property          | Type     | Description                                |
-| ----------------- | -------- | ------------------------------------------ |
-| security_issue_id | String   | Unique security issue identifier           |
-| title             | String   | Security issue title                       |
-| description       | String   | Security issue description                 |
-| severity          | String   | Critical, High, Medium, Low, Informational |
-| scanner           | String   | Source scanning tool                       |
-| rule_id           | String   | Scanner rule identifier                    |
-| cve_id            | String   | Associated CVE identifier when available   |
-| file_path         | String   | Affected file path                         |
-| line_number       | Integer  | Affected line number                       |
-| status            | String   | Open, Accepted, Mitigated, Resolved etc.   |
-| first_seen        | DateTime | First detection timestamp                  |
-| last_seen         | DateTime | Most recent detection timestamp            |
-| url               | String   | Source system URL                          |
+| Property          | Type    | Description                                |
+| ----------------- | ------- | ------------------------------------------ |
+| security_issue_id | String  | Unique security issue identifier           |
+| title             | String  | Security issue title                       |
+| description       | String  | Security issue description                 |
+| severity          | String  | Critical, High, Medium, Low, Informational |
+| scanner           | String  | Source scanning tool                       |
+| rule_id           | String  | Scanner rule identifier                    |
+| cve_id            | String  | Associated CVE identifier when available   |
+| file_path         | String  | Affected file path                         |
+| line_number       | Integer | Affected line number                       |
+| status            | String  | Open, Accepted, Mitigated, Resolved etc.   |
+| url               | String  | Source system URL                          |
+
 
 ### Example
 
@@ -1684,23 +1657,20 @@ Incidents provide the bridge between operational behavior, delivery history, doc
 
 ### Properties
 
-| Property         | Type     | Description                           |
-| ---------------- | -------- | ------------------------------------- |
-| incident_id      | String   | Unique incident identifier            |
-| title            | String   | Incident title                        |
-| description      | String   | Incident description                  |
-| severity         | String   | Critical, High, Medium, Low           |
-| status           | String   | Open, Investigating, Resolved, Closed |
-| environment_id   | String   | Incident environment                  |
-| created_date     | DateTime | Incident creation timestamp           |
-| updated_date     | DateTime | Last update timestamp                 |
-| closed_date      | DateTime | Incident closure timestamp            |
-| root_cause       | String   | Root cause information when available |
-| resolution       | String   | Resolution details                    |
-| workaround       | String   | Temporary workaround information      |
-| assigned_to      | String   | Assigned support engineer             |
-| url              | String   | Source system URL                     |
-| embedding_vector | Vector   | Semantic search embedding             |
+| Property         | Type   | Description                           |
+| ---------------- | ------ | ------------------------------------- |
+| incident_id      | String | Unique incident identifier            |
+| title            | String | Incident title                        |
+| description      | String | Incident description                  |
+| severity         | String | Critical, High, Medium, Low           |
+| status           | String | Open, Investigating, Resolved, Closed |
+| environment_id   | String | Incident environment                  |
+| root_cause       | String | Root cause information when available |
+| resolution       | String | Resolution details                    |
+| workaround       | String | Temporary workaround information      |
+| url              | String | Source system URL                     |
+| embedding_vector | Vector | Semantic search embedding             |
+
 
 ### Example
 
