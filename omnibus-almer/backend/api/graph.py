@@ -197,16 +197,74 @@ async def get_iterations():
     return graph_service.execute_query(query)
 
 
+@router.get("/test-coverage")
+async def get_test_coverage():
+    """Get comprehensive test coverage statistics from the graph."""
+    # Method coverage
+    method_coverage = graph_service.execute_query("""
+    MATCH (m:Method)
+    OPTIONAL MATCH (m)<-[:TESTS]-(ut:UnitTest)
+    RETURN count(m) AS total_methods,
+           count(ut) AS tested_methods
+    """)
+
+    # Unit tests with their target methods
+    unit_tests = graph_service.execute_query("""
+    MATCH (ut:UnitTest)-[:TESTS]->(m:Method)<-[:CONTAINS]-(cls:Class)
+    RETURN ut.name AS test_name, ut.test_id AS test_id, ut.framework AS framework,
+           m.name AS method_name, cls.name AS class_name
+    ORDER BY cls.name, m.name
+    """)
+
+    # Test suites with case counts
+    suites = graph_service.execute_query("""
+    MATCH (ts:TestSuite)-[:CONTAINS]->(tc:TestCase)
+    RETURN ts.name AS suite_name, ts.suite_id AS suite_id, ts.test_type AS test_type,
+           count(tc) AS case_count
+    ORDER BY ts.name
+    """)
+
+    # Work Item validation coverage
+    wi_coverage = graph_service.execute_query("""
+    MATCH (wi:WorkItem)
+    OPTIONAL MATCH (tc:TestCase)-[:VALIDATES]->(wi)
+    RETURN wi.work_item_id AS work_item_id, wi.title AS title,
+           count(tc) AS test_case_count
+    ORDER BY wi.work_item_id
+    """)
+
+    # Test cases per suite
+    test_cases = graph_service.execute_query("""
+    MATCH (ts:TestSuite)-[:CONTAINS]->(tc:TestCase)
+    OPTIONAL MATCH (tc)-[:VALIDATES]->(wi:WorkItem)
+    RETURN tc.test_case_id AS test_case_id, tc.title AS title, tc.priority AS priority,
+           ts.name AS suite_name, wi.work_item_id AS validates_wi
+    ORDER BY ts.name, tc.test_case_id
+    """)
+
+    mc = method_coverage[0] if method_coverage else {"total_methods": 0, "tested_methods": 0}
+    return {
+        "method_coverage": {
+            "total": mc["total_methods"],
+            "tested": mc["tested_methods"],
+            "percentage": round(mc["tested_methods"] / mc["total_methods"] * 100, 1) if mc["total_methods"] > 0 else 0,
+        },
+        "unit_tests": unit_tests,
+        "suites": suites,
+        "wi_coverage": wi_coverage,
+        "test_cases": test_cases,
+    }
+
+
 @router.get("/incidents")
 async def get_incidents():
     """Get all incidents with environment linkage."""
     query = """
     MATCH (inc:Incident)
-    OPTIONAL MATCH (inc)-[:RAISED_IN]->(env:Environment)
-    RETURN inc.incident_id AS id, inc.title AS title,
+    RETURN inc.incident_id AS incident_id, inc.title AS title,
            inc.severity AS severity, inc.status AS status,
-           inc.root_cause AS root_cause, inc.resolution AS resolution,
-           env.name AS environment
+           inc.environment AS environment,
+           inc.root_cause AS root_cause, inc.resolution AS resolution
     ORDER BY CASE inc.severity WHEN 'Critical' THEN 0 WHEN 'High' THEN 1 WHEN 'Medium' THEN 2 ELSE 3 END
     """
     return graph_service.execute_query(query)

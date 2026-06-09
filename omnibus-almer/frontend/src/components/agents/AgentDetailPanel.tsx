@@ -14,6 +14,7 @@ const agentDependencies: Record<string, string[]> = {
   Documentor: ['Iterations', 'Work Items', 'Pull Requests'],
   ReleasePlanner: ['Iterations', 'Pipelines', 'Artifacts'],
   LogAnalyzer: ['Flow Metrics', 'Methods', 'Incidents'],
+  SupportAgent: ['Incidents', 'Flows', 'Flow Metrics', 'Releases', 'Work Items'],
 
 }
 
@@ -26,6 +27,7 @@ const agentOutputs: Record<string, string[]> = {
   Documentor: ['Sprint Reports', 'Release Notes', 'Doc Updates'],
   ReleasePlanner: ['Deployment Plans', 'Rollback Plans', 'Release Changes'],
   LogAnalyzer: ['Fragility Reports', 'Anomaly Alerts', 'Trend Analysis'],
+  SupportAgent: ['Investigation Reports', 'Probable Causes', 'Recommended Actions'],
 
 }
 
@@ -36,7 +38,7 @@ interface Props {
   onDeleteAgent?: (agentName: string) => void
 }
 
-const BUILTIN_AGENTS = new Set(['WIConstructor', 'PromptEngineer', 'FunctionalReviewer', 'SecurityReviewer', 'TestCaseConstructor', 'Documentor', 'ReleasePlanner', 'LogAnalyzer'])
+const BUILTIN_AGENTS = new Set(['WIConstructor', 'PromptEngineer', 'FunctionalReviewer', 'SecurityReviewer', 'TestCaseConstructor', 'Documentor', 'ReleasePlanner', 'LogAnalyzer', 'SupportAgent'])
 
 export default function AgentDetailPanel({ agent, onClose, onUpdateSubAgents, onDeleteAgent }: Props) {
   const navigate = useNavigate()

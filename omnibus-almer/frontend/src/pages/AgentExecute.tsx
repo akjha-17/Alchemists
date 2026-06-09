@@ -9,7 +9,7 @@ type FieldConfig = {
   placeholder: string
   type?: 'textarea' | 'select'
   options?: string[]
-  fetchOptions?: 'workItems' | 'pullRequests' | 'iterations' | 'flows' | 'environments'
+  fetchOptions?: 'workItems' | 'pullRequests' | 'iterations' | 'flows' | 'environments' | 'incidents'
 }
 
 const agentInputConfig: Record<string, { fields: FieldConfig[] }> = {
@@ -55,6 +55,9 @@ const agentInputConfig: Record<string, { fields: FieldConfig[] }> = {
       { key: 'limit', label: 'Flow Limit', placeholder: '20' },
     ],
   },
+  SupportAgent: {
+    fields: [{ key: 'incidentId', label: 'Incident ID', placeholder: 'Select incident', type: 'select', fetchOptions: 'incidents' }],
+  },
 
 }
 
@@ -75,6 +78,7 @@ export default function AgentExecute() {
       iterations: () => api.getIterations().then((d) => d.map((i: any) => i.name)),
       flows: () => api.getFlows().then((d) => d.map((f: any) => f.flow_id)),
       environments: () => api.getEnvironments().then((d) => d.map((e: any) => e.name)),
+      incidents: () => api.getIncidents().then((d) => d.map((i: any) => i.incident_id)),
     }
     const needed = new Set(config.fields.filter((f) => f.fetchOptions).map((f) => f.fetchOptions!))
     needed.forEach((key) => {

@@ -44,6 +44,7 @@ export const api = {
   getIncidents: () => fetchApi<any[]>('/api/graph/incidents'),
   getNodesByLabel: (label: string, limit = 25) =>
     fetchApi<any[]>(`/api/graph/nodes/${encodeURIComponent(label)}?limit=${limit}`),
+  getTestCoverage: () => fetchApi<any>('/api/graph/test-coverage'),
   getFlowMetrics: (flowName: string, periodType: string = 'DAILY', environment?: string) =>
     fetchApi<any[]>(`/api/graph/flows/${encodeURIComponent(flowName)}/metrics?period_type=${periodType}${environment ? `&environment=${encodeURIComponent(environment)}` : ''}`),
 
