@@ -73,6 +73,7 @@ class SupportAgent(BaseAgent):
         ctx = graph_context[0] if graph_context else {}
         return Action(
             action_type=ActionType.STORE_INVESTIGATION,
+            source_agent=self.agent_name,
             payload={
                 "incident_id": input_data.get("incidentId", ""),
                 "incident_title": ctx.get("incident_title", "Unknown"),
