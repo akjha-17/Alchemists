@@ -14,10 +14,10 @@ type RunResult = {
   model?: string
 }
 
-const PR_OPTIONS = ['PR-450', 'PR-451', 'PR-452', 'PR-453', 'PR-454', 'PR-455']
+const PR_OPTIONS = ['PR-108', 'PR-109', 'PR-110', 'PR-111', 'PR-112', 'PR-113']
 
 export default function LiveGovernanceDemo() {
-  const [prId, setPrId] = useState('PR-454')
+  const [prId, setPrId] = useState('PR-108')
   const [busy, setBusy] = useState<string | null>(null)
   const [toast, setToast] = useState<{ msg: string; kind: 'ok' | 'err' } | null>(null)
   const [run, setRun] = useState<RunResult | null>(null)

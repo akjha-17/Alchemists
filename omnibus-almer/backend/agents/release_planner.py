@@ -12,7 +12,7 @@ class ReleasePlannerAgent(BaseAgent):
         return RELEASE_PLANNER_QUERY
 
     def _get_query_params(self, input_data: dict) -> dict:
-        return {"iteration_name": input_data.get("iteration", "Sprint 24")}
+        return {"iteration_name": input_data.get("iteration", "Sprint 1 - Sample Management")}
 
     def _get_system_prompt(self) -> str:
         return RELEASE_PLANNER_SYSTEM
@@ -25,10 +25,10 @@ class ReleasePlannerAgent(BaseAgent):
             if "file_path" in record:
                 components.append(f"- {record['file_path']} (changed in {record.get('commit_hash', '???')[:7]})")
             if "pipeline_name" in record:
-                pipelines.append(f"- {record['pipeline_name']} ({record.get('environment', 'unknown')})")
+                pipelines.append(f"- {record['pipeline_name']} (release: {record.get('release_name', 'N/A')})")
 
         return RELEASE_PLANNER_USER.format(
-            iteration=input_data.get("iteration", "Sprint 24"),
+            iteration=input_data.get("iteration", "Sprint 1 - Sample Management"),
             changed_components="\n".join(components) or "No file changes tracked.",
             pipelines="\n".join(pipelines) or "No pipelines identified.",
         )
@@ -39,7 +39,7 @@ class ReleasePlannerAgent(BaseAgent):
             source_agent=self.agent_name,
             payload={
                 "plan": llm_response,
-                "iteration": input_data.get("iteration", "Sprint 24"),
+                "iteration": input_data.get("iteration", "Sprint 1 - Sample Management"),
                 "components_affected": len([r for r in graph_context if "file_path" in r]),
             },
             metadata={"trigger": "user_request"},

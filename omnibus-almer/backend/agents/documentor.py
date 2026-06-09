@@ -12,7 +12,7 @@ class DocumentorAgent(BaseAgent):
         return DOCUMENTOR_QUERY
 
     def _get_query_params(self, input_data: dict) -> dict:
-        return {"iteration_name": input_data.get("iteration", "Sprint 24")}
+        return {"iteration_name": input_data.get("iteration", "Sprint 1 - Sample Management")}
 
     def _get_system_prompt(self) -> str:
         return DOCUMENTOR_SYSTEM
@@ -32,7 +32,7 @@ class DocumentorAgent(BaseAgent):
         report_type = input_data.get("reportType", "sprint_report")
         return DOCUMENTOR_USER.format(
             report_type=report_type,
-            iteration=input_data.get("iteration", "Sprint 24"),
+            iteration=input_data.get("iteration", "Sprint 1 - Sample Management"),
             work_items="\n".join(work_items) or "No work items found.",
             doc_sections="\n".join(doc_sections) or "No documentation sections affected.",
         )
@@ -49,7 +49,7 @@ class DocumentorAgent(BaseAgent):
             payload={
                 "content": llm_response,
                 "report_type": report_type,
-                "iteration": input_data.get("iteration", "Sprint 24"),
+                "iteration": input_data.get("iteration", "Sprint 1 - Sample Management"),
             },
             metadata={"work_items_included": len([r for r in graph_context if "wi_title" in r])},
         )

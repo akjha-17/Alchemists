@@ -19,13 +19,13 @@ class AuditService:
             "timestamp": record.timestamp,
             "input_data": json.dumps(record.input_data),
             "cypher_query": record.cypher_query or "",
-            "query_result": json.dumps(record.query_result) if record.query_result else "{}",
+            "query_result_summary": f"{len(record.query_result or [])} records returned",
             "prompt": (record.prompt or "")[:5000],
             "llm_response": (record.llm_response or "")[:5000],
             "tokens_input": record.tokens.get("input", 0) if record.tokens else 0,
             "tokens_output": record.tokens.get("output", 0) if record.tokens else 0,
             "action_type": record.action.action_type if record.action else "",
-            "action_payload": json.dumps(record.action.payload) if record.action else "{}",
+            "action_payload": json.dumps(record.action.payload)[:2000] if record.action else "{}",
             "policy_name": record.policy_evaluation.policy if record.policy_evaluation else "",
             "policy_result": record.policy_evaluation.result if record.policy_evaluation else "",
             "policy_reason": record.policy_evaluation.reason if record.policy_evaluation else "",
@@ -38,36 +38,115 @@ class AuditService:
         # Keep only last 200 records in memory
         self._records = self._records[:200]
 
-        # Also attempt to persist to Neo4j
+        # Persist AgentExecution node to Neo4j
         if not graph_service._demo_mode:
             query = """
-            CREATE (e:ExecutionRecord {
-                id: $id, agent: $agent, correlation_id: $correlation_id,
-                timestamp: $timestamp, input_data: $input_data,
-                cypher_query: $cypher_query, query_result: $query_result,
-                prompt: $prompt, llm_response: $llm_response,
-                tokens_input: $tokens_input, tokens_output: $tokens_output,
-                action_type: $action_type, action_payload: $action_payload,
-                policy_name: $policy_name, policy_result: $policy_result,
-                policy_reason: $policy_reason, execution_result: $execution_result,
-                duration_ms: $duration_ms
-            }) RETURN e.id AS id
+            CREATE (ae:AgentExecution {
+                execution_id: $id,
+                agent_name: $agent,
+                correlation_id: $correlation_id,
+                timestamp: $timestamp,
+                input_data: $input_data,
+                action_type: $action_type,
+                policy_result: $policy_result,
+                policy_reason: $policy_reason,
+                execution_result: $execution_result,
+                duration_ms: $duration_ms,
+                tokens_input: $tokens_input,
+                tokens_output: $tokens_output
+            })
+            RETURN ae.execution_id AS id
             """
             try:
                 graph_service.execute_write(query, record_dict)
             except Exception as e:
-                logger.warning("Failed to persist audit record to Neo4j: %s", e)
+                logger.warning("Failed to persist AgentExecution to Neo4j: %s", e)
 
         return record.id
 
     def get_execution_records(self, limit: int = 50) -> list[dict]:
+        # Try Neo4j first if connected
+        if not graph_service._demo_mode:
+            try:
+                query = """
+                MATCH (ae:AgentExecution)
+                RETURN ae.execution_id AS id, ae.agent_name AS agent,
+                       ae.correlation_id AS correlation_id,
+                       ae.timestamp AS timestamp, ae.input_data AS input_data,
+                       ae.action_type AS action_type,
+                       ae.policy_result AS policy_result,
+                       ae.policy_reason AS policy_reason,
+                       ae.execution_result AS execution_result,
+                       ae.duration_ms AS duration_ms,
+                       ae.tokens_input AS tokens_input,
+                       ae.tokens_output AS tokens_output
+                ORDER BY ae.timestamp DESC
+                LIMIT $limit
+                """
+                result = graph_service.execute_query(query, {"limit": limit})
+                if result:
+                    return result
+            except Exception:
+                pass
         return self._records[:limit]
 
     def get_execution_record(self, record_id: str) -> dict | None:
+        # Try Neo4j first
+        if not graph_service._demo_mode:
+            try:
+                query = """
+                MATCH (ae:AgentExecution {execution_id: $id})
+                RETURN ae.execution_id AS id, ae.agent_name AS agent,
+                       ae.correlation_id AS correlation_id,
+                       ae.timestamp AS timestamp, ae.input_data AS input_data,
+                       ae.action_type AS action_type,
+                       ae.policy_result AS policy_result,
+                       ae.policy_reason AS policy_reason,
+                       ae.execution_result AS execution_result,
+                       ae.duration_ms AS duration_ms
+                """
+                result = graph_service.execute_query(query, {"id": record_id})
+                if result:
+                    return result[0]
+            except Exception:
+                pass
         for r in self._records:
             if r["id"] == record_id:
                 return r
         return None
+
+    def get_agent_stats(self) -> list[dict]:
+        """Get execution statistics grouped by agent."""
+        if not graph_service._demo_mode:
+            try:
+                query = """
+                MATCH (ae:AgentExecution)
+                RETURN ae.agent_name AS agent,
+                       count(*) AS total_executions,
+                       avg(ae.duration_ms) AS avg_duration_ms,
+                       sum(CASE WHEN ae.policy_result = 'ALLOW' THEN 1 ELSE 0 END) AS allowed,
+                       sum(CASE WHEN ae.policy_result = 'DENY' THEN 1 ELSE 0 END) AS denied
+                ORDER BY total_executions DESC
+                """
+                return graph_service.execute_query(query)
+            except Exception:
+                pass
+        # Fallback to in-memory stats
+        stats: dict[str, dict] = {}
+        for r in self._records:
+            agent = r.get("agent", "unknown")
+            if agent not in stats:
+                stats[agent] = {"agent": agent, "total_executions": 0, "allowed": 0, "denied": 0, "total_duration": 0}
+            stats[agent]["total_executions"] += 1
+            stats[agent]["total_duration"] += r.get("duration_ms", 0)
+            if r.get("policy_result") == "ALLOW":
+                stats[agent]["allowed"] += 1
+            elif r.get("policy_result") == "DENY":
+                stats[agent]["denied"] += 1
+        return [
+            {**v, "avg_duration_ms": v["total_duration"] / v["total_executions"] if v["total_executions"] else 0}
+            for v in stats.values()
+        ]
 
 
 audit_service = AuditService()

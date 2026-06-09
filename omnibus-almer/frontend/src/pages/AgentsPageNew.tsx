@@ -17,6 +17,8 @@ const agentMeta: Record<string, { color: string; glowColor: string }> = {
   Documentor: { color: '#06b6d4', glowColor: '#22d3ee' },
   ReleasePlanner: { color: '#8b5cf6', glowColor: '#a78bfa' },
   LogAnalyzer: { color: '#ec4899', glowColor: '#f472b6' },
+  SupportAgent: { color: '#14b8a6', glowColor: '#2dd4bf' },
+
 }
 
 // Random subtle colors for dynamically-added agents
@@ -307,6 +309,10 @@ export default function AgentsPage() {
         agent={selectedAgent}
         onClose={() => setSelectedAgent(null)}
         onUpdateSubAgents={handleUpdateSubAgents}
+        onDeleteAgent={(name) => {
+          setAgents((prev) => prev.filter((a) => a.name !== name))
+          setSelectedAgent(null)
+        }}
       />
     </div>
   )

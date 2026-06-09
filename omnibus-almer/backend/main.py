@@ -5,11 +5,25 @@ from api.agent_registry import router as registry_router
 from api.logs import router as logs_router
 from api.policies import router as policies_router
 from api.graph import router as graph_router
+from contextlib import asynccontextmanager
+from integrations.opa import opa_client
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Load OPA policies on startup
+    try:
+        await opa_client.load_policies()
+    except Exception:
+        pass
+    yield
+
 
 app = FastAPI(
     title="Omnibus ALMer API",
     description="Knowledge Graph–powered ALM platform with governed AI agents",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
