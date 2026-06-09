@@ -1693,13 +1693,26 @@ Incidents provide the bridge between operational behavior, delivery history, doc
 
 ### FlowMetric Granularity
 
-A single Flow may have multiple FlowMetric nodes.
+A single Flow may have multiple FlowMetric nodes representing historical operational observations.
 
 Supported metric periods:
 
 * HOURLY
 * DAILY
 * MONTHLY
+
+NOTE: Production implementations may optionally maintain HOURLY metrics for near real-time operational analysis.
+NOTE: For POC & Demo, we ONLY maintain DAILY and MONTHLY metrics.
+
+For a given Environment:
+* A Daily FlowMetric represents a single calendar day.
+* A Monthly FlowMetric represents a single calendar month.
+
+There shall be at most one FlowMetric for a given:
+* Flow
+* Environment
+* Period Type
+* Period Start
 
 This allows Omnibus Oracle to support both historical analysis and near real-time operational intelligence.
 

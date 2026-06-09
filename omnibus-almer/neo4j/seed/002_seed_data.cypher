@@ -1457,112 +1457,100 @@ CREATE
 RETURN count(*);
 
 
+MATCH
+
+(m001:Method {method_id:'method-001'}),
+(m003:Method {method_id:'method-003'}),
+(m004:Method {method_id:'method-004'}),
+(m005:Method {method_id:'method-005'}),
+(m006:Method {method_id:'method-006'}),
+(m007:Method {method_id:'method-007'}),
+
+(m013:Method {method_id:'method-013'}),
+(m014:Method {method_id:'method-014'}),
+(m015:Method {method_id:'method-015'}),
+(m016:Method {method_id:'method-016'}),
+
+(m017:Method {method_id:'method-017'}),
+
+(m020:Method {method_id:'method-020'}),
+(m021:Method {method_id:'method-021'}),
+(m022:Method {method_id:'method-022'}),
+(m023:Method {method_id:'method-023'}),
+
+(m024:Method {method_id:'method-024'}),
+(m025:Method {method_id:'method-025'}),
+(m027:Method {method_id:'method-027'}),
+(m029:Method {method_id:'method-029'}),
+(m030:Method {method_id:'method-030'}),
+
+(m031:Method {method_id:'method-031'}),
+(m033:Method {method_id:'method-033'}),
+(m034:Method {method_id:'method-034'}),
+
+(m035:Method {method_id:'method-035'}),
+(m037:Method {method_id:'method-037'}),
+(m039:Method {method_id:'method-039'}),
+
+(m040:Method {method_id:'method-040'}),
+(m041:Method {method_id:'method-041'})
+
 CREATE
 
-// ============================================================================
-// SampleController
-// ============================================================================
+// Sample Registration Flow
 
-(method001:Method {method_id:'method-001',name:'RegisterSample',signature:'RegisterSample(RegisterSampleRequest request)',return_type:'SampleDto',access_modifier:'public',is_static:false,start_line:10,end_line:25}),
-(method002:Method {method_id:'method-002',name:'GetSample',signature:'GetSample(string accessionNumber)',return_type:'SampleDto',access_modifier:'public',is_static:false,start_line:27,end_line:38}),
-(method003:Method {method_id:'method-003',name:'AssignLaboratory',signature:'AssignLaboratory(string accessionNumber)',return_type:'void',access_modifier:'public',is_static:false,start_line:40,end_line:55}),
+(m001)-[:CALLS]->(m013),
+(m013)-[:CALLS]->(m014),
+(m013)-[:CALLS]->(m035),
+(m013)-[:CALLS]->(m031),
 
-// ============================================================================
-// ResultController
-// ============================================================================
+(m003)-[:CALLS]->(m015),
 
-(method004:Method {method_id:'method-004',name:'EnterResults',signature:'EnterResults(ResultDto result)',return_type:'void',access_modifier:'public',is_static:false,start_line:10,end_line:25}),
-(method005:Method {method_id:'method-005',name:'ValidateResults',signature:'ValidateResults(string resultId)',return_type:'ValidationResult',access_modifier:'public',is_static:false,start_line:27,end_line:42}),
-(method006:Method {method_id:'method-006',name:'ApproveResults',signature:'ApproveResults(string resultId)',return_type:'void',access_modifier:'public',is_static:false,start_line:44,end_line:60}),
-(method007:Method {method_id:'method-007',name:'ReleaseResults',signature:'ReleaseResults(string resultId)',return_type:'void',access_modifier:'public',is_static:false,start_line:62,end_line:78}),
+(m015)-[:CALLS]->(m035),
 
-// ============================================================================
-// AuthController
-// ============================================================================
+(m016)-[:CALLS]->(m031),
 
-(method008:Method {method_id:'method-008',name:'Login',signature:'Login(LoginRequest request)',return_type:'TokenDto',access_modifier:'public',is_static:false,start_line:10,end_line:30}),
-(method009:Method {method_id:'method-009',name:'Logout',signature:'Logout()',return_type:'void',access_modifier:'public',is_static:false,start_line:32,end_line:40}),
-(method010:Method {method_id:'method-010',name:'VerifyMfa',signature:'VerifyMfa(string challengeId,string code)',return_type:'bool',access_modifier:'public',is_static:false,start_line:42,end_line:60}),
+// Test Orders
 
-// ============================================================================
-// ReportController
-// ============================================================================
+(m017)-[:CALLS]->(m035),
 
-(method011:Method {method_id:'method-011',name:'GenerateReport',signature:'GenerateReport(string resultId)',return_type:'ReportDto',access_modifier:'public',is_static:false,start_line:10,end_line:30}),
-(method012:Method {method_id:'method-012',name:'GetReport',signature:'GetReport(string reportId)',return_type:'ReportDto',access_modifier:'public',is_static:false,start_line:32,end_line:45}),
+// Result Processing
 
-// ============================================================================
-// SampleService
-// ============================================================================
+(m004)-[:CALLS]->(m020),
 
-(method013:Method {method_id:'method-013',name:'RegisterSampleService',signature:'RegisterSampleService()',return_type:'Sample',access_modifier:'public',is_static:false,start_line:10,end_line:40}),
-(method014:Method {method_id:'method-014',name:'ValidateSampleMetadata',signature:'ValidateSampleMetadata()',return_type:'bool',access_modifier:'public',is_static:false,start_line:42,end_line:70}),
-(method015:Method {method_id:'method-015',name:'AssignLaboratoryService',signature:'AssignLaboratoryService()',return_type:'void',access_modifier:'public',is_static:false,start_line:72,end_line:100}),
-(method016:Method {method_id:'method-016',name:'HandleRegistrationException',signature:'HandleRegistrationException()',return_type:'void',access_modifier:'public',is_static:false,start_line:102,end_line:130}),
+(m020)-[:CALLS]->(m037),
 
-// ============================================================================
-// TestOrderService
-// ============================================================================
+(m005)-[:CALLS]->(m021),
 
-(method017:Method {method_id:'method-017',name:'CreateTestOrder',signature:'CreateTestOrder()',return_type:'TestOrder',access_modifier:'public',is_static:false,start_line:10,end_line:35}),
-(method018:Method {method_id:'method-018',name:'UpdateTestOrderStatus',signature:'UpdateTestOrderStatus()',return_type:'void',access_modifier:'public',is_static:false,start_line:37,end_line:55}),
-(method019:Method {method_id:'method-019',name:'GetTestOrder',signature:'GetTestOrder()',return_type:'TestOrder',access_modifier:'public',is_static:false,start_line:57,end_line:70}),
+(m021)-[:CALLS]->(m031),
 
-// ============================================================================
-// ResultService
-// ============================================================================
+(m006)-[:CALLS]->(m022),
 
-(method020:Method {method_id:'method-020',name:'EnterResultsService',signature:'EnterResultsService()',return_type:'void',access_modifier:'public',is_static:false,start_line:10,end_line:35}),
-(method021:Method {method_id:'method-021',name:'ValidateResultsService',signature:'ValidateResultsService()',return_type:'bool',access_modifier:'public',is_static:false,start_line:37,end_line:65}),
-(method022:Method {method_id:'method-022',name:'ApproveResultsService',signature:'ApproveResultsService()',return_type:'void',access_modifier:'public',is_static:false,start_line:67,end_line:95}),
-(method023:Method {method_id:'method-023',name:'ReleaseResultsService',signature:'ReleaseResultsService()',return_type:'void',access_modifier:'public',is_static:false,start_line:97,end_line:125}),
+(m022)-[:CALLS]->(m027),
+(m022)-[:CALLS]->(m031),
 
-// ============================================================================
+(m007)-[:CALLS]->(m023),
+
+(m023)-[:CALLS]->(m034),
+(m023)-[:CALLS]->(m040),
+
 // Security
-// ============================================================================
 
-(method024:Method {method_id:'method-024',name:'AuthenticateUser',signature:'AuthenticateUser()',return_type:'User',access_modifier:'public',is_static:false,start_line:10,end_line:35}),
-(method025:Method {method_id:'method-025',name:'IssueToken',signature:'IssueToken()',return_type:'string',access_modifier:'public',is_static:false,start_line:37,end_line:55}),
-(method026:Method {method_id:'method-026',name:'ValidateToken',signature:'ValidateToken()',return_type:'bool',access_modifier:'public',is_static:false,start_line:57,end_line:75}),
+(m024)-[:CALLS]->(m029),
+(m024)-[:CALLS]->(m030),
+(m024)-[:CALLS]->(m025),
 
-(method027:Method {method_id:'method-027',name:'AuthorizeUser',signature:'AuthorizeUser()',return_type:'bool',access_modifier:'public',is_static:false,start_line:10,end_line:35}),
-(method028:Method {method_id:'method-028',name:'CheckPermission',signature:'CheckPermission()',return_type:'bool',access_modifier:'public',is_static:false,start_line:37,end_line:60}),
+// Auditing
 
-(method029:Method {method_id:'method-029',name:'GenerateChallenge',signature:'GenerateChallenge()',return_type:'string',access_modifier:'public',is_static:false,start_line:10,end_line:30}),
-(method030:Method {method_id:'method-030',name:'VerifyChallenge',signature:'VerifyChallenge()',return_type:'bool',access_modifier:'public',is_static:false,start_line:32,end_line:50}),
+(m031)-[:CALLS]->(m039),
 
-// ============================================================================
-// Audit & Notification
-// ============================================================================
+// Integration
 
-(method031:Method {method_id:'method-031',name:'WriteAuditEvent',signature:'WriteAuditEvent()',return_type:'void',access_modifier:'public',is_static:false,start_line:10,end_line:35}),
-(method032:Method {method_id:'method-032',name:'GetAuditHistory',signature:'GetAuditHistory()',return_type:'AuditRecord[]',access_modifier:'public',is_static:false,start_line:37,end_line:55}),
+(m040)-[:CALLS]->(m033),
 
-(method033:Method {method_id:'method-033',name:'SendEmailNotification',signature:'SendEmailNotification()',return_type:'void',access_modifier:'public',is_static:false,start_line:10,end_line:35}),
-(method034:Method {method_id:'method-034',name:'SendResultNotification',signature:'SendResultNotification()',return_type:'void',access_modifier:'public',is_static:false,start_line:37,end_line:55}),
-
-// ============================================================================
-// Repositories
-// ============================================================================
-
-(method035:Method {method_id:'method-035',name:'SaveSample',signature:'SaveSample()',return_type:'void',access_modifier:'public',is_static:false,start_line:10,end_line:30}),
-(method036:Method {method_id:'method-036',name:'GetSampleById',signature:'GetSampleById()',return_type:'Sample',access_modifier:'public',is_static:false,start_line:32,end_line:50}),
-
-(method037:Method {method_id:'method-037',name:'SaveResult',signature:'SaveResult()',return_type:'void',access_modifier:'public',is_static:false,start_line:10,end_line:30}),
-(method038:Method {method_id:'method-038',name:'GetPendingResults',signature:'GetPendingResults()',return_type:'Result[]',access_modifier:'public',is_static:false,start_line:32,end_line:50}),
-
-(method039:Method {method_id:'method-039',name:'SaveAuditRecord',signature:'SaveAuditRecord()',return_type:'void',access_modifier:'public',is_static:false,start_line:10,end_line:25}),
-
-// ============================================================================
-// Integrations
-// ============================================================================
-
-(method040:Method {method_id:'method-040',name:'PublishReportToEhr',signature:'PublishReportToEhr()',return_type:'void',access_modifier:'public',is_static:false,start_line:10,end_line:35}),
-(method041:Method {method_id:'method-041',name:'ImportInstrumentResults',signature:'ImportInstrumentResults()',return_type:'Result[]',access_modifier:'public',is_static:false,start_line:10,end_line:40})
+(m041)-[:CALLS]->(m020)
 
 RETURN count(*);
-
-
 
 // ============================================================================
 // Identifying Flows automatically
@@ -2875,3 +2863,1123 @@ MATCH
 MERGE (b)-[:IMPLEMENTED_BY]->(m)
 
 RETURN count(*) AS relationships_created;
+
+
+// ============================================================================
+// Test-Suites (1 per Iteration/Sprint)
+// ============================================================================
+
+CREATE
+
+(ts101:TestSuite {
+suite_id:'TS-101',
+name:'Sprint 1 - Sample Management Regression Suite',
+description:'Regression coverage for sample registration, assignment and test order workflows.',
+test_type:'Regression',
+url:'https://dev.azure.com/lims/testsuite/101'
+}),
+
+(ts102:TestSuite {
+suite_id:'TS-102',
+name:'Sprint 2 - Result Processing Regression Suite',
+description:'Regression coverage for result entry, validation, approval and release workflows.',
+test_type:'Regression',
+url:'https://dev.azure.com/lims/testsuite/102'
+}),
+
+(ts103:TestSuite {
+suite_id:'TS-103',
+name:'Sprint 3 - Security & Governance Regression Suite',
+description:'Regression coverage for authentication, authorization, MFA and audit workflows.',
+test_type:'Regression',
+url:'https://dev.azure.com/lims/testsuite/103'
+});
+
+RETURN count(*);
+
+// ============================================================================
+// Test-Cases
+// ============================================================================
+
+CREATE
+
+// ============================================================================
+// Sprint 1
+// ============================================================================
+
+(tc101:TestCase {
+test_case_id:'TC-101',
+title:'Register Valid Sample',
+description:'',
+preconditions:'',
+steps:'',
+expected_result:'',
+priority:1,
+url:'https://dev.azure.com/lims/testcase/101'
+}),
+
+(tc102:TestCase {
+test_case_id:'TC-102',
+title:'Reject Duplicate Sample Registration',
+description:'',
+preconditions:'',
+steps:'',
+expected_result:'',
+priority:1,
+url:'https://dev.azure.com/lims/testcase/102'
+}),
+
+(tc103:TestCase {
+test_case_id:'TC-103',
+title:'Reject Invalid Sample Metadata',
+description:'',
+preconditions:'',
+steps:'',
+expected_result:'',
+priority:1,
+url:'https://dev.azure.com/lims/testcase/103'
+}),
+
+(tc104:TestCase {
+test_case_id:'TC-104',
+title:'Assign Sample To Correct Laboratory',
+description:'',
+preconditions:'',
+steps:'',
+expected_result:'',
+priority:2,
+url:'https://dev.azure.com/lims/testcase/104'
+}),
+
+(tc105:TestCase {
+test_case_id:'TC-105',
+title:'Create Test Order',
+description:'',
+preconditions:'',
+steps:'',
+expected_result:'',
+priority:2,
+url:'https://dev.azure.com/lims/testcase/105'
+}),
+
+(tc106:TestCase {
+test_case_id:'TC-106',
+title:'Handle Registration Failure',
+description:'',
+preconditions:'',
+steps:'',
+expected_result:'',
+priority:3,
+url:'https://dev.azure.com/lims/testcase/106'
+}),
+
+// ============================================================================
+// Sprint 2
+// ============================================================================
+
+(tc201:TestCase {
+test_case_id:'TC-201',
+title:'Enter Valid Test Result',
+description:'',
+preconditions:'',
+steps:'',
+expected_result:'',
+priority:1,
+url:'https://dev.azure.com/lims/testcase/201'
+}),
+
+(tc202:TestCase {
+test_case_id:'TC-202',
+title:'Validate Test Result',
+description:'',
+preconditions:'',
+steps:'',
+expected_result:'',
+priority:1,
+url:'https://dev.azure.com/lims/testcase/202'
+}),
+
+(tc203:TestCase {
+test_case_id:'TC-203',
+title:'Approve Authorized Result',
+description:'',
+preconditions:'',
+steps:'',
+expected_result:'',
+priority:1,
+url:'https://dev.azure.com/lims/testcase/203'
+}),
+
+(tc204:TestCase {
+test_case_id:'TC-204',
+title:'Prevent Unauthorized Result Approval',
+description:'',
+preconditions:'',
+steps:'',
+expected_result:'',
+priority:1,
+url:'https://dev.azure.com/lims/testcase/204'
+}),
+
+(tc205:TestCase {
+test_case_id:'TC-205',
+title:'Release Approved Result To EHR',
+description:'',
+preconditions:'',
+steps:'',
+expected_result:'',
+priority:1,
+url:'https://dev.azure.com/lims/testcase/205'
+}),
+
+(tc206:TestCase {
+test_case_id:'TC-206',
+title:'Prevent Duplicate Result Distribution',
+description:'',
+preconditions:'',
+steps:'',
+expected_result:'',
+priority:2,
+url:'https://dev.azure.com/lims/testcase/206'
+}),
+
+// ============================================================================
+// Sprint 3
+// ============================================================================
+
+(tc301:TestCase {
+test_case_id:'TC-301',
+title:'Successful User Login',
+description:'',
+preconditions:'',
+steps:'',
+expected_result:'',
+priority:1,
+url:'https://dev.azure.com/lims/testcase/301'
+}),
+
+(tc302:TestCase {
+test_case_id:'TC-302',
+title:'Failed Login Attempt',
+description:'',
+preconditions:'',
+steps:'',
+expected_result:'',
+priority:1,
+url:'https://dev.azure.com/lims/testcase/302'
+}),
+
+(tc303:TestCase {
+test_case_id:'TC-303',
+title:'MFA Challenge Verification',
+description:'',
+preconditions:'',
+steps:'',
+expected_result:'',
+priority:1,
+url:'https://dev.azure.com/lims/testcase/303'
+}),
+
+(tc304:TestCase {
+test_case_id:'TC-304',
+title:'Role Based Authorization Validation',
+description:'',
+preconditions:'',
+steps:'',
+expected_result:'',
+priority:1,
+url:'https://dev.azure.com/lims/testcase/304'
+}),
+
+(tc305:TestCase {
+test_case_id:'TC-305',
+title:'Audit Event Creation',
+description:'',
+preconditions:'',
+steps:'',
+expected_result:'',
+priority:2,
+url:'https://dev.azure.com/lims/testcase/305'
+}),
+
+(tc306:TestCase {
+test_case_id:'TC-306',
+title:'Audit Event During Result Approval',
+description:'',
+preconditions:'',
+steps:'',
+expected_result:'',
+priority:2,
+url:'https://dev.azure.com/lims/testcase/306'
+});
+
+RETURN count(*);
+
+
+
+// ============================================================================
+// Test-Suite CONTAINS-link Test-Cases VALIDATES-link to WorkItems & Bugs
+// ============================================================================
+
+UNWIND [
+
+['TS-101','TC-101'],
+['TS-101','TC-102'],
+['TS-101','TC-103'],
+['TS-101','TC-104'],
+['TS-101','TC-105'],
+['TS-101','TC-106'],
+
+['TS-102','TC-201'],
+['TS-102','TC-202'],
+['TS-102','TC-203'],
+['TS-102','TC-204'],
+['TS-102','TC-205'],
+['TS-102','TC-206'],
+
+['TS-103','TC-301'],
+['TS-103','TC-302'],
+['TS-103','TC-303'],
+['TS-103','TC-304'],
+['TS-103','TC-305'],
+['TS-103','TC-306']
+
+] AS row
+
+MATCH (ts:TestSuite {suite_id:row[0]})
+MATCH (tc:TestCase {test_case_id:row[1]})
+
+MERGE (ts)-[:CONTAINS]->(tc)
+
+RETURN count(*);
+
+UNWIND [
+
+['TC-101','WI-101'],
+['TC-102','WI-101'],
+['TC-102','BUG-201'],
+['TC-103','WI-102'],
+['TC-103','BUG-202'],
+['TC-104','WI-103'],
+['TC-104','BUG-203'],
+['TC-105','WI-105'],
+['TC-106','WI-104'],
+
+['TC-201','WI-106'],
+['TC-202','WI-107'],
+['TC-202','BUG-301'],
+['TC-203','WI-108'],
+['TC-204','BUG-302'],
+
+// IMPORTANT:
+// ONLY ONE TEST CASE VALIDATES RELEASE FLOW
+
+['TC-205','WI-109'],
+
+['TC-206','BUG-303'],
+
+['TC-301','WI-110'],
+['TC-302','WI-110'],
+['TC-303','WI-112'],
+['TC-303','BUG-401'],
+['TC-304','WI-111'],
+['TC-305','WI-113'],
+['TC-306','BUG-402']
+
+] AS row
+
+MATCH (tc:TestCase {test_case_id:row[0]})
+
+OPTIONAL MATCH (wi:WorkItem {work_item_id:row[1]})
+OPTIONAL MATCH (bug:Bug {bug_id:row[1]})
+
+FOREACH (_ IN CASE WHEN wi IS NOT NULL THEN [1] ELSE [] END |
+    MERGE (tc)-[:VALIDATES]->(wi)
+)
+
+FOREACH (_ IN CASE WHEN bug IS NOT NULL THEN [1] ELSE [] END |
+    MERGE (tc)-[:VALIDATES]->(bug)
+)
+
+RETURN count(*);
+
+
+// ============================================================================
+// Deployment Folder & YAML Files
+// ============================================================================
+
+CREATE
+
+(folder011:Folder {
+folder_id:'folder-011',
+name:'pipelines',
+path:'/deployment/pipelines'
+}),
+
+(file021:File {
+file_id:'file-022',
+name:'sample-service-build.yml',
+path:'/deployment/pipelines/sample-service-build.yml',
+language:'YAML'
+}),
+
+(file022:File {
+file_id:'file-023',
+name:'result-service-build.yml',
+path:'/deployment/pipelines/result-service-build.yml',
+language:'YAML'
+}),
+
+(file023:File {
+file_id:'file-024',
+name:'security-service-build.yml',
+path:'/deployment/pipelines/security-service-build.yml',
+language:'YAML'
+}),
+
+(file024:File {
+file_id:'file-025',
+name:'integration-service-build.yml',
+path:'/deployment/pipelines/integration-service-build.yml',
+language:'YAML'
+});
+
+RETURN count(*);
+
+UNWIND [
+
+['folder-010','folder-011'],
+
+['folder-011','file-021'],
+['folder-011','file-022'],
+['folder-011','file-023'],
+['folder-011','file-024']
+
+] AS row
+
+MATCH (parent:Folder {folder_id:row[0]})
+
+OPTIONAL MATCH (childFolder:Folder {folder_id:row[1]})
+OPTIONAL MATCH (childFile:File {file_id:row[1]})
+
+FOREACH (_ IN CASE WHEN childFolder IS NOT NULL THEN [1] ELSE [] END |
+    MERGE (parent)-[:CONTAINS]->(childFolder)
+)
+
+FOREACH (_ IN CASE WHEN childFile IS NOT NULL THEN [1] ELSE [] END |
+    MERGE (parent)-[:CONTAINS]->(childFile)
+)
+
+RETURN count(*);
+
+// ============================================================================
+// Pipelines
+// ============================================================================
+
+CREATE
+
+(pipe001:Pipeline {
+pipeline_id:'PIPE-001',
+name:'Sample Service Pipeline',
+yaml_path:'/deployment/pipelines/sample-service-build.yml',
+url:'https://dev.azure.com/lims/pipelines/001'
+}),
+
+(pipe002:Pipeline {
+pipeline_id:'PIPE-002',
+name:'Result Service Pipeline',
+yaml_path:'/deployment/pipelines/result-service-build.yml',
+url:'https://dev.azure.com/lims/pipelines/002'
+}),
+
+(pipe003:Pipeline {
+pipeline_id:'PIPE-003',
+name:'Security Service Pipeline',
+yaml_path:'/deployment/pipelines/security-service-build.yml',
+url:'https://dev.azure.com/lims/pipelines/003'
+}),
+
+(pipe004:Pipeline {
+pipeline_id:'PIPE-004',
+name:'Integration Service Pipeline',
+yaml_path:'/deployment/pipelines/integration-service-build.yml',
+url:'https://dev.azure.com/lims/pipelines/004'
+});
+
+RETURN count(*);
+
+// ============================================================================
+// Artifacts
+// ============================================================================
+
+CREATE
+
+(art001:Artifact {
+artifact_id:'ART-001',
+name:'sample-service',
+version:'1.0.0',
+artifact_type:'DockerImage',
+created_date:datetime('2026-01-20T18:00:00Z'),
+url:'https://acr.company.com/sample-service:1.0.0'
+}),
+
+(art002:Artifact {
+artifact_id:'ART-002',
+name:'sample-service',
+version:'1.1.0',
+artifact_type:'DockerImage',
+created_date:datetime('2026-02-16T18:00:00Z'),
+url:'https://acr.company.com/sample-service:1.1.0'
+}),
+
+(art003:Artifact {
+artifact_id:'ART-003',
+name:'result-service',
+version:'2.0.0',
+artifact_type:'DockerImage',
+created_date:datetime('2026-02-02T18:00:00Z'),
+url:'https://acr.company.com/result-service:2.0.0'
+}),
+
+(art004:Artifact {
+artifact_id:'ART-004',
+name:'security-service',
+version:'2.0.0',
+artifact_type:'DockerImage',
+created_date:datetime('2026-02-02T18:00:00Z'),
+url:'https://acr.company.com/security-service:2.0.0'
+}),
+
+(art005:Artifact {
+artifact_id:'ART-005',
+name:'security-service',
+version:'3.0.0',
+artifact_type:'DockerImage',
+created_date:datetime('2026-02-16T18:00:00Z'),
+url:'https://acr.company.com/security-service:3.0.0'
+}),
+
+(art006:Artifact {
+artifact_id:'ART-006',
+name:'integration-service',
+version:'2.0.0',
+artifact_type:'DockerImage',
+created_date:datetime('2026-02-02T18:00:00Z'),
+url:'https://acr.company.com/integration-service:2.0.0'
+});
+
+RETURN count(*);
+
+// ============================================================================
+// Releases & Environments
+// ============================================================================
+
+CREATE
+
+(rel001:Release {
+release_id:'REL-001',
+name:'2026.1: Sprint 1 Release',
+release_number:'2026.1',
+created_date:datetime('2026-01-20T18:00:00Z')
+}),
+
+(rel002:Release {
+release_id:'REL-002',
+name:'2026.2: Sprint 2 Release',
+release_number:'2026.2',
+created_date:datetime('2026-02-02T18:00:00Z')
+}),
+
+(rel003:Release {
+release_id:'REL-003',
+name:'2026.3: Sprint 3 Release',
+release_number:'2026.3',
+created_date:datetime('2026-02-16T18:00:00Z')
+}),
+
+(env001:Environment {
+environment_id:'ENV-PRD-US',
+name:'Production US',
+url:'https://k8s.company.com/prd-us'
+}),
+
+(env002:Environment {
+environment_id:'ENV-PRD-EU',
+name:'Production EU',
+url:'https://k8s.company.com/prd-eu'
+});
+
+RETURN count(*);
+
+// ============================================================================
+// Pipeline PRODUCED Artifact
+// ============================================================================
+
+UNWIND [
+
+['PIPE-001','ART-001'],
+['PIPE-001','ART-002'],
+
+['PIPE-002','ART-003'],
+
+['PIPE-003','ART-004'],
+['PIPE-003','ART-005'],
+
+['PIPE-004','ART-006']
+
+] AS row
+
+MATCH (p:Pipeline {pipeline_id:row[0]})
+MATCH (a:Artifact {artifact_id:row[1]})
+
+MERGE (p)-[:PRODUCED]->(a)
+
+RETURN count(*);
+
+// ============================================================================
+// Release Lineage & Iterations
+// ============================================================================
+
+UNWIND [
+
+['REL-001','ITER-001'],
+['REL-002','ITER-002'],
+['REL-003','ITER-003']
+
+] AS row
+
+MATCH (r:Release {release_id:row[0]})
+MATCH (i:Iteration {iteration_id:row[1]})
+
+MERGE (r)-[:CREATED_FROM]->(i)
+
+RETURN count(*);
+
+UNWIND [
+
+['REL-001','REL-002'],
+['REL-002','REL-003']
+
+] AS row
+
+MATCH (r1:Release {release_id:row[0]})
+MATCH (r2:Release {release_id:row[1]})
+
+MERGE (r1)-[:NEXT_RELEASE]->(r2)
+
+RETURN count(*);
+
+// ============================================================================
+// Release → Pipeline
+// ============================================================================
+
+UNWIND [
+
+['REL-001','PIPE-001'],
+
+['REL-002','PIPE-002'],
+['REL-002','PIPE-003'],
+['REL-002','PIPE-004'],
+
+['REL-003','PIPE-001'],
+['REL-003','PIPE-003']
+
+] AS row
+
+MATCH (r:Release {release_id:row[0]})
+MATCH (p:Pipeline {pipeline_id:row[1]})
+
+MERGE (r)-[:DEPLOYED_BY]->(p)
+
+RETURN count(*);
+
+// ============================================================================
+// Release → Artifact
+// ============================================================================
+
+UNWIND [
+
+['REL-001','ART-001'],
+
+['REL-002','ART-003'],
+['REL-002','ART-004'],
+['REL-002','ART-006'],
+
+['REL-003','ART-002'],
+['REL-003','ART-005']
+
+] AS row
+
+MATCH (r:Release {release_id:row[0]})
+MATCH (a:Artifact {artifact_id:row[1]})
+
+MERGE (r)-[:INCLUDES]->(a)
+
+RETURN count(*);
+
+// ============================================================================
+// Environment State
+// ============================================================================
+
+UNWIND [
+
+['ENV-PRD-US','REL-001'],
+['ENV-PRD-EU','REL-002']
+
+] AS row
+
+MATCH (e:Environment {environment_id:row[0]})
+MATCH (r:Release {release_id:row[1]})
+
+MERGE (e)-[:CURRENTLY_AT]->(r)
+
+MERGE (e)-[:DEPLOYED {
+deployment_timestamp: datetime('2026-02-20T12:00:00Z'),
+deployment_status:'Succeeded'
+}]->(r)
+
+RETURN count(*);
+
+// ============================================================================
+// Releases AFFECTS Flows
+// ============================================================================
+
+MATCH
+(r:Release)-[:CREATED_FROM]->(:Iteration)
+      -[:CONTAINS]->(item)
+      -[:IMPLEMENTED_BY]->(:Method)
+      -[:PART_OF]->(f:Flow)
+
+WHERE item:WorkItem OR item:Bug
+
+MERGE (r)-[:AFFECTS]->(f)
+
+RETURN count(*) AS relationships_created;
+
+
+
+// ============================================================================
+// Exceptions
+// ============================================================================
+
+CREATE
+
+(exc001:ExceptionType {
+exception_name:'TimeoutException',
+description:'Operation exceeded allowed execution time.'
+}),
+
+(exc002:ExceptionType {
+exception_name:'IOException',
+description:'External integration or communication failure.'
+}),
+
+(exc003:ExceptionType {
+exception_name:'ValidationException',
+description:'Business validation failure.'
+}),
+
+(exc004:ExceptionType {
+exception_name:'AuthorizationException',
+description:'User authorization failure.'
+}),
+
+(exc005:ExceptionType {
+exception_name:'DatabaseException',
+description:'Database access or persistence failure.'
+})
+
+RETURN count(*) AS exception_types_created;
+
+
+
+// ============================================================================
+// Flow Metrics imported
+// docker run -d `
+//    --name omnibus-oracle-neo4j `
+//    -p 7474:7474 `
+//    -p 7687:7687 `
+//    -e NEO4J_AUTH=neo4j/omnibus-oracle-2026 `
+//    neo4j:5-community
+// docker cp .\omnibus-almer\docs\poc_test_data\flow_metrics_daily.csv omnibus-oracle-neo4j:/var/lib/neo4j/import/
+// docker cp .\omnibus-almer\docs\poc_test_data\flow_metric_exceptions.csv omnibus-oracle-neo4j:/var/lib/neo4j/import/
+// ============================================================================
+
+LOAD CSV WITH HEADERS
+FROM 'file:///flow_metrics_daily.csv'
+AS row
+
+MATCH (f:Flow {name: row.flow_name})
+MATCH (e:Environment {name: row.environment_name})
+
+CREATE (m:FlowMetric {
+    metric_id: row.metric_id,
+
+    period_type: row.period_type,
+
+    period_start: datetime(row.period_start),
+    period_end: datetime(row.period_end),
+
+    total_calls: toInteger(row.total_calls),
+    exception_count: toInteger(row.exception_count),
+
+    avg_duration_ms: toFloat(row.avg_duration_ms),
+    min_duration_ms: toFloat(row.min_duration_ms),
+    max_duration_ms: toFloat(row.max_duration_ms),
+
+    fragility_score: toFloat(row.fragility_score),
+
+    criticality_score: 0.0,
+    risk_score: 0.0
+})
+
+CREATE (f)-[:HAS_METRIC]->(m)
+
+CREATE (m)-[:OBSERVED_IN]->(e);
+
+
+MATCH (f:Flow)-[:HAS_METRIC]->(m:FlowMetric)-[:OBSERVED_IN]->(e:Environment)
+
+WITH
+    f,
+    e,
+    m
+
+ORDER BY m.period_start
+
+WITH
+    f,
+    e,
+    collect(m) AS metrics
+
+UNWIND range(1, size(metrics)-1) AS idx
+
+WITH
+    metrics[idx] AS current_metric,
+    metrics[idx-1] AS previous_metric
+
+MERGE (current_metric)-[:PREVIOUS]->(previous_metric)
+
+RETURN count(*);
+
+LOAD CSV WITH HEADERS
+FROM 'file:///flow_metric_exceptions.csv'
+AS row
+
+MATCH (m:FlowMetric {
+    metric_id: row.metric_id
+})
+
+MATCH (e:ExceptionType {
+    exception_name: row.exception_name
+})
+
+CREATE (m)-[:HAS_EXCEPTION {
+    count: toInteger(row.count)
+}]->(e);
+
+
+
+// ============================================================================
+// Scoring
+// ============================================================================
+
+MATCH (e:Environment)
+
+MATCH
+(m:FlowMetric)-[:OBSERVED_IN]->(e)
+
+WITH
+e,
+m.period_start AS period_start,
+sum(m.total_calls) AS total_calls_all_flows
+
+MATCH
+(metric:FlowMetric)-[:OBSERVED_IN]->(e)
+
+WHERE metric.period_start = period_start
+
+SET metric.criticality_score =
+CASE
+WHEN total_calls_all_flows = 0
+THEN 0.0
+ELSE toFloat(metric.total_calls) / toFloat(total_calls_all_flows)
+END
+
+RETURN count(metric);
+
+MATCH (m:FlowMetric)
+
+SET m.risk_score =
+m.criticality_score
+*
+m.fragility_score
+
+RETURN count(m);
+
+CREATE INDEX flowmetric_metric_id
+IF NOT EXISTS
+FOR (m:FlowMetric)
+ON (m.metric_id);
+
+CREATE INDEX flowmetric_period_start
+IF NOT EXISTS
+FOR (m:FlowMetric)
+ON (m.period_start);
+
+CREATE INDEX flow_name
+IF NOT EXISTS
+FOR (f:Flow)
+ON (f.name);
+
+
+// ============================================================================
+// Monthly Flow Metric
+// ============================================================================
+
+
+MATCH
+(f:Flow)-[:HAS_METRIC]->(m:FlowMetric)-[:OBSERVED_IN]->(e:Environment)
+
+WHERE m.period_type = 'DAILY'
+
+WITH
+    f,
+    e,
+    m.period_start.year AS year,
+    m.period_start.month AS month,
+    collect(m) AS metrics
+
+CREATE (monthly:FlowMetric {
+    metric_id: randomUUID(),
+
+    period_type:'MONTHLY',
+
+    period_start: datetime({
+        year: year,
+        month: month,
+        day: 1
+    }),
+
+    period_end: datetime({
+        year: year,
+        month: month,
+        day: 28
+    }),
+
+    total_calls:
+        reduce(x=0, m IN metrics | x + m.total_calls),
+
+    exception_count:
+        reduce(x=0, m IN metrics | x + m.exception_count),
+
+    avg_duration_ms:
+        reduce(x=0.0, m IN metrics | x + m.avg_duration_ms)
+        / size(metrics),
+
+    min_duration_ms:
+        reduce(v=999999.0, m IN metrics |
+            CASE
+                WHEN m.min_duration_ms < v
+                THEN m.min_duration_ms
+                ELSE v
+            END
+        ),
+
+    max_duration_ms:
+        reduce(v=0.0, m IN metrics |
+            CASE
+                WHEN m.max_duration_ms > v
+                THEN m.max_duration_ms
+                ELSE v
+            END
+        ),
+
+    fragility_score:
+        CASE
+            WHEN reduce(x=0, m IN metrics | x + m.total_calls) = 0
+            THEN 0.0
+            ELSE
+                toFloat(
+                    reduce(x=0, m IN metrics | x + m.exception_count)
+                )
+                /
+                toFloat(
+                    reduce(x=0, m IN metrics | x + m.total_calls)
+                )
+        END,
+
+    criticality_score:0.0,
+    risk_score:0.0
+})
+
+CREATE (f)-[:HAS_METRIC]->(monthly)
+CREATE (monthly)-[:OBSERVED_IN]->(e)
+
+RETURN count(monthly);
+
+
+MATCH
+(f:Flow)-[:HAS_METRIC]->(m:FlowMetric)-[:OBSERVED_IN]->(e:Environment)
+
+WHERE m.period_type='MONTHLY'
+
+WITH
+f,
+e,
+m
+
+ORDER BY m.period_start
+
+WITH
+f,
+e,
+collect(m) AS metrics
+
+UNWIND range(1,size(metrics)-1) AS idx
+
+WITH
+metrics[idx] AS current_metric,
+metrics[idx-1] AS previous_metric
+
+MERGE
+(current_metric)-[:PREVIOUS]->(previous_metric)
+
+RETURN count(*);
+
+
+// ============================================================================
+// Monthly Flow Metric Scoring
+// ============================================================================
+
+MATCH (e:Environment)
+
+MATCH
+(m:FlowMetric)-[:OBSERVED_IN]->(e)
+
+WHERE m.period_type='MONTHLY'
+
+WITH
+e,
+m.period_start AS period_start,
+sum(m.total_calls) AS total_calls_all_flows
+
+MATCH
+(metric:FlowMetric)-[:OBSERVED_IN]->(e)
+
+WHERE
+metric.period_type='MONTHLY'
+AND metric.period_start = period_start
+
+SET metric.criticality_score =
+CASE
+WHEN total_calls_all_flows = 0
+THEN 0.0
+ELSE
+toFloat(metric.total_calls)
+/
+toFloat(total_calls_all_flows)
+END
+
+RETURN count(metric);
+
+MATCH (m:FlowMetric)
+
+WHERE m.period_type='MONTHLY'
+
+SET m.risk_score =
+m.criticality_score
+*
+m.fragility_score
+
+RETURN count(m);
+
+
+
+// ============================================================================
+// INCIDENTS
+// ============================================================================
+
+CREATE
+
+(inc001:Incident {
+incident_id:'INC-2026-001',
+title:'Production Report Distribution Failures',
+description:'Laboratory result reports intermittently failed to reach external EHR systems. Users reported delayed report availability.',
+severity:'Critical',
+status:'Resolved',
+environment_id:'ENV-PRD-US',
+root_cause:'External EHR integration timeouts introduced after Sprint 2 release.',
+resolution:'Retry handling and timeout configuration corrected.',
+workaround:'Manual report distribution performed by support staff.',
+url:'https://servicenow.company.com/incidents/INC-2026-001',
+embedding_vector:[]
+}),
+
+(inc002:Incident {
+incident_id:'INC-2026-002',
+title:'Unauthorized Result Approval Attempt',
+description:'User without approval privileges was able to access approval workflow.',
+severity:'High',
+status:'Resolved',
+environment_id:'ENV-PRD-US',
+root_cause:'Authorization validation gap in approval workflow.',
+resolution:'RBAC enforcement implemented and deployed.',
+workaround:'Approval access manually restricted.',
+url:'https://servicenow.company.com/incidents/INC-2026-002',
+embedding_vector:[]
+}),
+
+(inc003:Incident {
+incident_id:'INC-2026-003',
+title:'MFA Challenge Not Enforced',
+description:'Users were intermittently authenticated without MFA verification.',
+severity:'Critical',
+status:'Resolved',
+environment_id:'ENV-PRD-EU',
+root_cause:'MFA challenge validation not executed under specific authentication paths.',
+resolution:'Challenge verification logic corrected and redeployed.',
+workaround:'Manual monitoring of privileged account logins.',
+url:'https://servicenow.company.com/incidents/INC-2026-003',
+embedding_vector:[]
+}),
+
+(inc004:Incident {
+incident_id:'INC-2026-004',
+title:'Invalid Sample Metadata Accepted',
+description:'Sample registration accepted unsupported sample types.',
+severity:'Medium',
+status:'Resolved',
+environment_id:'ENV-PRD-EU',
+root_cause:'Metadata validation rules incomplete.',
+resolution:'Validation logic expanded and test coverage increased.',
+workaround:'Manual review of sample registrations.',
+url:'https://servicenow.company.com/incidents/INC-2026-004',
+embedding_vector:[]
+})
+
+RETURN count(*);
+
+
+// ============================================================================
+// INCIDENT -> ENVIRONMENT
+// ============================================================================
+
+MATCH
+(inc001:Incident {incident_id:'INC-2026-001'}),
+(inc002:Incident {incident_id:'INC-2026-002'}),
+(inc003:Incident {incident_id:'INC-2026-003'}),
+(inc004:Incident {incident_id:'INC-2026-004'}),
+
+(envUS:Environment {environment_id:'ENV-PRD-US'}),
+(envEU:Environment {environment_id:'ENV-PRD-EU'})
+
+CREATE
+
+(inc001)-[:RAISED_IN]->(envUS),
+(inc002)-[:RAISED_IN]->(envUS),
+
+(inc003)-[:RAISED_IN]->(envEU),
+(inc004)-[:RAISED_IN]->(envEU)
+
+RETURN count(*);

@@ -93,15 +93,20 @@ Application logs must not be sent to Large Language Models.
 
 ---
 
-#### Immutable Hourly Metrics
+#### Immutable Historic Metrics
 
-Hourly FlowMetric nodes represent immutable historical observations and must not be modified after creation.
+FlowMetric nodes represent historical operational observations.
+Once a metric period has closed, the corresponding FlowMetric must not be modified.
+Only the currently active period may be updated during metric collection.
 
 ---
 
 #### Materialized Aggregates
 
-Daily and Monthly FlowMetric nodes represent materialized aggregate metrics and may be recalculated during each execution.
+Monthly FlowMetrics are materialized aggregates derived from Daily FlowMetrics.
+Daily FlowMetrics are generated directly from log processing.
+Monthly FlowMetrics may be recalculated while the current month remains active.
+After the month closes, the Monthly FlowMetric becomes immutable.
 
 ---
 
@@ -203,11 +208,11 @@ Resolved Flow references used for metric generation.
 
 ---
 
-## Operation 2 - Hourly Flow Metric Generation
+## Operation 2 - Base Metric Generation
 
 ### Purpose
 
-Generate hourly operational metrics for each resolved Flow.
+Generate hourly/daily/monthly operational metrics for each resolved Flow.
 
 ---
 
@@ -241,7 +246,16 @@ fragility_score = exception_count / total_calls
 
 ### Output
 
-Create a new Hourly FlowMetric node.
+Create a new FlowMetric node for the selected period.
+
+Supported periods:
+
+HOURLY
+DAILY
+MONTHLY
+
+NOTE: Production implementations may optionally generate HOURLY metrics.
+NOTE: For POC & Demo, we ONLY generate DAILY and MONTHLY metrics.
 
 ---
 
@@ -355,46 +369,17 @@ Maintain Daily and Monthly aggregate metrics.
 
 ### Input
 
-Latest Hourly FlowMetric
+Latest Daily FlowMetric.
 
 ---
 
 ### Processing
 
-#### Daily Aggregate
-
-Starting from the latest Hourly FlowMetric:
-
-Traverse previous Hourly FlowMetric nodes covering the previous 24-hour period.
-
-Aggregate:
-
-* Total Calls
-* Exception Count
-* Average Duration
-* Minimum Duration
-* Maximum Duration
-
-Recalculate:
-
-```text
-if total_calls > 0
-fragility_score = exception_count / total_calls
-
-else
-fragility_score = 0
-```
-
-Create Daily FlowMetric if it does not exist. Otherwise update the existing Daily FlowMetric.
-There shall be exactly one Daily FlowMetric per Flow per Environment.
-
----
-
 #### Monthly Aggregate
 
-Starting from the latest Hourly FlowMetric:
+Retrieve Daily FlowMetrics for each Flow-Environment combination:
 
-Traverse previous Hourly FlowMetric nodes covering the previous 30-day period.
+Traverse previous Daily FlowMetric nodes covering the days of the calendar month so far.
 
 Aggregate:
 
@@ -415,11 +400,15 @@ fragility_score = 0
 ```
 
 Create Monthly FlowMetric if it does not exist. Otherwise update the existing Monthly FlowMetric.
-There shall be exactly one Monthly FlowMetric per Flow per Environment.
+Only one Monthly FlowMetric may exist for a given:
+
+* Flow
+* Environment
+* Calendar Month
 
 ---
 
-### Hourly Metric Chain
+### Metric Chains
 
 ```text
 HourlyMetric
@@ -435,6 +424,36 @@ PREVIOUS
       |
       v
 HourlyMetric
+
+
+DailyMetric
+      |
+      v
+PREVIOUS
+      |
+      v
+DailyMetric
+      |
+      v
+PREVIOUS
+      |
+      v
+DailyMetric
+
+
+MonthlyMetric
+      |
+      v
+PREVIOUS
+      |
+      v
+MonthlyMetric
+      |
+      v
+PREVIOUS
+      |
+      v
+MonthlyMetric
 ```
 
 ---
@@ -445,6 +464,14 @@ HourlyMetric
 (Hourly FlowMetric)
     -[:PREVIOUS]->
 (Hourly FlowMetric)
+
+(Daily FlowMetric)
+    -[:PREVIOUS]->
+(Daily FlowMetric)
+
+(Monthly FlowMetric)
+    -[:PREVIOUS]->
+(Monthly FlowMetric)
 
 (Flow)
     -[:HAS_METRIC]->
