@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Database, GitBranch, FileCode, Bug, Shield, Layers } from 'lucide-react'
 import { api } from '../lib/api'
+import TraceabilityGraph from '../components/TraceabilityGraph'
 
 export default function GraphExplorer() {
   const [stats, setStats] = useState<any>(null)
@@ -8,7 +9,10 @@ export default function GraphExplorer() {
   const [selectedWI, setSelectedWI] = useState<string | null>(null)
   const [traceability, setTraceability] = useState<any[]>([])
   const [findings, setFindings] = useState<any[]>([])
-  const [tab, setTab] = useState<'overview' | 'workitems' | 'security' | 'traceability'>('overview')
+  const [tab, setTab] = useState<'overview' | 'workitems' | 'security' | 'traceability' | 'visual'>('overview')
+  const [selectedLabel, setSelectedLabel] = useState<string | null>(null)
+  const [labelNodes, setLabelNodes] = useState<any[]>([])
+  const [labelLoading, setLabelLoading] = useState(false)
 
   useEffect(() => {
     Promise.all([
@@ -29,6 +33,21 @@ export default function GraphExplorer() {
     setTab('traceability')
   }
 
+  const loadLabel = async (label: string) => {
+    if (selectedLabel === label) {
+      setSelectedLabel(null)
+      setLabelNodes([])
+      return
+    }
+    setSelectedLabel(label)
+    setLabelLoading(true)
+    try {
+      const data = await api.getNodesByLabel(label)
+      setLabelNodes(data)
+    } catch { setLabelNodes([]) }
+    setLabelLoading(false)
+  }
+
   const severityColor: Record<string, string> = {
     Critical: 'text-red-400 bg-red-500/10',
     High: 'text-orange-400 bg-orange-500/10',
@@ -47,7 +66,7 @@ export default function GraphExplorer() {
 
       {/* Tabs */}
       <div className="flex gap-2 border-b border-omnibus-border/30 pb-2">
-        {(['overview', 'workitems', 'security', 'traceability'] as const).map((t) => (
+        {(['overview', 'workitems', 'security', 'traceability', 'visual'] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -67,11 +86,54 @@ export default function GraphExplorer() {
             <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
               <Layers className="w-5 h-5 text-cyan-400" /> Node Types
             </h3>
-            <div className="space-y-2">
+            <div className="space-y-1">
               {stats.nodes?.map((n: any) => (
-                <div key={n.label} className="flex items-center justify-between p-2 rounded-lg bg-omnibus-bg/30">
-                  <span className="text-sm text-white">{n.label}</span>
-                  <span className="text-sm font-mono text-cyan-400">{n.count}</span>
+                <div key={n.label}>
+                  <div
+                    className={`flex items-center justify-between p-2 rounded-lg cursor-pointer transition-all ${
+                      selectedLabel === n.label ? 'bg-omnibus-accent/10 border border-omnibus-accent/30' : 'bg-omnibus-bg/30 hover:bg-omnibus-bg/50'
+                    }`}
+                    onClick={() => loadLabel(n.label)}
+                  >
+                    <span className="text-sm text-white">{n.label}</span>
+                    <span className="text-sm font-mono text-cyan-400">{n.count}</span>
+                  </div>
+                  {selectedLabel === n.label && (
+                    <div className="mt-1 ml-2 p-3 rounded-lg bg-omnibus-bg/40 border border-omnibus-border/20 max-h-[300px] overflow-y-auto">
+                      {labelLoading ? (
+                        <p className="text-xs text-omnibus-muted">Loading...</p>
+                      ) : labelNodes.length === 0 ? (
+                        <p className="text-xs text-omnibus-muted">No nodes found</p>
+                      ) : (
+                        <div className="space-y-2">
+                          {labelNodes.map((node, i) => {
+                            const props = node.props || node
+                            const displayKey = Object.keys(props).find(k =>
+                              ['name', 'title', 'work_item_id', 'pr_id', 'rule_id', 'path', 'iteration_id', 'flow_signature'].includes(k)
+                            ) || Object.keys(props)[0]
+                            return (
+                              <div key={i} className="p-2 rounded bg-omnibus-bg/30 border border-omnibus-border/10">
+                                <div className="text-xs font-medium text-white mb-1">
+                                  {props[displayKey] || `Node ${i + 1}`}
+                                </div>
+                                <div className="grid grid-cols-2 gap-x-4 gap-y-0.5">
+                                  {Object.entries(props).filter(([k]) => k !== displayKey).slice(0, 6).map(([k, v]) => (
+                                    <div key={k} className="text-xs truncate">
+                                      <span className="text-omnibus-muted">{k}: </span>
+                                      <span className="text-omnibus-text">{String(v).slice(0, 40)}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )
+                          })}
+                          {labelNodes.length >= 25 && (
+                            <p className="text-xs text-omnibus-muted text-center pt-1">Showing first 25 of {n.count}</p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -175,6 +237,30 @@ export default function GraphExplorer() {
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {/* Visual Graph Tab */}
+      {tab === 'visual' && (
+        <div className="glass-card p-6">
+          <h3 className="text-lg font-semibold text-white mb-4">
+            Visual Traceability Graph — {selectedWI || 'Select a Work Item'}
+          </h3>
+          {!selectedWI && (
+            <div className="mb-4">
+              <select
+                className="px-3 py-2 rounded-lg bg-omnibus-bg/60 border border-omnibus-border/40 text-white text-sm"
+                value={selectedWI || ''}
+                onChange={(e) => loadTraceability(e.target.value)}
+              >
+                <option value="">-- Select Work Item --</option>
+                {workItems.map((wi) => (
+                  <option key={wi.id} value={wi.id}>{wi.id}: {wi.title}</option>
+                ))}
+              </select>
+            </div>
+          )}
+          <TraceabilityGraph data={traceability} />
         </div>
       )}
     </div>

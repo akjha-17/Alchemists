@@ -1,4 +1,5 @@
 from neo4j import GraphDatabase
+from neo4j.time import DateTime as Neo4jDateTime, Date as Neo4jDate, Duration as Neo4jDuration
 from config import settings
 from typing import Any
 import logging
@@ -8,40 +9,84 @@ logger = logging.getLogger(__name__)
 # Demo data returned when Neo4j is not available
 DEMO_GRAPH_STATS = {
     "nodes": [
-        {"label": "WorkItem", "count": 12},
-        {"label": "Document", "count": 5},
-        {"label": "DocumentSection", "count": 8},
+        {"label": "WorkItem", "count": 13},
+        {"label": "Bug", "count": 8},
+        {"label": "Document", "count": 6},
+        {"label": "DocumentSection", "count": 37},
         {"label": "Repository", "count": 1},
-        {"label": "File", "count": 12},
-        {"label": "Class", "count": 11},
-        {"label": "Method", "count": 18},
-        {"label": "DatabaseTable", "count": 4},
-        {"label": "UnitTest", "count": 14},
-        {"label": "PullRequest", "count": 6},
-        {"label": "Commit", "count": 7},
+        {"label": "Folder", "count": 10},
+        {"label": "File", "count": 21},
+        {"label": "Class", "count": 20},
+        {"label": "Method", "count": 41},
+        {"label": "UnitTest", "count": 13},
+        {"label": "TestCase", "count": 18},
+        {"label": "TestSuite", "count": 3},
+        {"label": "PullRequest", "count": 21},
+        {"label": "Commit", "count": 21},
+        {"label": "DbTable", "count": 8},
         {"label": "Pipeline", "count": 4},
-        {"label": "Release", "count": 2},
-        {"label": "Flow", "count": 8},
-        {"label": "FlowMetric", "count": 8},
+        {"label": "Artifact", "count": 6},
+        {"label": "Release", "count": 3},
+        {"label": "Environment", "count": 2},
         {"label": "Iteration", "count": 3},
-        {"label": "Incident", "count": 2},
-        {"label": "SecurityFinding", "count": 6},
-        {"label": "Bug", "count": 3},
+        {"label": "Flow", "count": 12},
+        {"label": "FlowMetric", "count": 250},
+        {"label": "ExceptionType", "count": 5},
+        {"label": "Incident", "count": 4},
     ],
     "relationships": [
-        {"type": "BELONGS_TO", "count": 12},
-        {"type": "IMPLEMENTS", "count": 8},
-        {"type": "LINKED_TO", "count": 5},
-        {"type": "CONTAINS_COMMIT", "count": 7},
-        {"type": "CHANGED_FILE", "count": 12},
-        {"type": "CONTAINS", "count": 18},
-        {"type": "CALLS", "count": 10},
-        {"type": "USES_TABLE", "count": 6},
-        {"type": "TESTED_BY", "count": 14},
-        {"type": "HAS_FINDING", "count": 6},
-        {"type": "PART_OF_FLOW", "count": 8},
-        {"type": "HAS_METRIC", "count": 8},
-        {"type": "TRACED_TO", "count": 12},
+        {"type": "CONTAINS", "count": 120},
+        {"type": "ASSOCIATED_WITH", "count": 21},
+        {"type": "REFERENCES", "count": 35},
+        {"type": "MODIFIES", "count": 80},
+        {"type": "CALLS", "count": 25},
+        {"type": "TESTS", "count": 13},
+        {"type": "PART_OF", "count": 41},
+        {"type": "HAS_METRIC", "count": 250},
+        {"type": "OBSERVED_IN", "count": 250},
+        {"type": "RAISED_IN", "count": 4},
+        {"type": "IMPLEMENTED_BY", "count": 60},
+        {"type": "ACCESSES", "count": 20},
+        {"type": "HAS_EXCEPTION", "count": 30},
+        {"type": "AFFECTS", "count": 15},
+    ],
+}
+
+DEMO_QUERY_RESULTS = {
+    "work_items": [
+        {"id": "WI-101", "title": "Register Sample", "type": "User Story", "state": "Done", "description": "Laboratory personnel must register biological samples with patient and collection details.", "acceptanceCriteria": "1. Unique accession number assigned\n2. Patient demographics captured\n3. Sample type validated\n4. Registration audit event created", "iteration": "Sprint 1 - Sample Management"},
+        {"id": "WI-102", "title": "Validate Sample Metadata", "type": "User Story", "state": "Done", "description": "Sample metadata must be validated for completeness before proceeding.", "acceptanceCriteria": "1. Patient ID format validated\n2. Collection date required\n3. Duplicate detection\n4. Validation errors reported", "iteration": "Sprint 1 - Sample Management"},
+        {"id": "WI-103", "title": "Assign Sample To Laboratory", "type": "User Story", "state": "Done", "description": "Assign samples to the appropriate laboratory department.", "acceptanceCriteria": "1. Department assigned based on test type\n2. Workload considered\n3. Assignment recorded", "iteration": "Sprint 1 - Sample Management"},
+        {"id": "WI-104", "title": "Handle Registration Exceptions", "type": "User Story", "state": "Done", "description": "Handle samples that fail registration acceptance criteria.", "acceptanceCriteria": "1. Exception reason documented\n2. Stakeholders notified\n3. Disposition recorded", "iteration": "Sprint 1 - Sample Management"},
+        {"id": "WI-105", "title": "Manage Test Orders", "type": "User Story", "state": "Done", "description": "Create and manage diagnostic test orders linked to samples.", "acceptanceCriteria": "1. Test order linked to sample\n2. Status tracked\n3. Order history maintained", "iteration": "Sprint 1 - Sample Management"},
+        {"id": "WI-106", "title": "Enter Test Results", "type": "User Story", "state": "Done", "description": "Laboratory personnel enter results from instruments or manual procedures.", "acceptanceCriteria": "1. Result linked to test order\n2. Quantitative and qualitative results supported\n3. Entry audit trail created", "iteration": "Sprint 2 - Result Processing"},
+        {"id": "WI-107", "title": "Validate Test Results", "type": "User Story", "state": "Done", "description": "Validate entered results for completeness and consistency.", "acceptanceCriteria": "1. Reference range check\n2. QC data reviewed\n3. Validation audit event created", "iteration": "Sprint 2 - Result Processing"},
+        {"id": "WI-108", "title": "Approve Test Results", "type": "User Story", "state": "Done", "description": "Authorized personnel approve validated results for release.", "acceptanceCriteria": "1. RBAC enforced\n2. Approval timestamp recorded\n3. Approver identity captured", "iteration": "Sprint 2 - Result Processing"},
+        {"id": "WI-109", "title": "Release Approved Results", "type": "User Story", "state": "Done", "description": "Release approved results to clinicians via EHR and notifications.", "acceptanceCriteria": "1. EHR publication confirmed\n2. Email notification sent\n3. Release audit event created", "iteration": "Sprint 2 - Result Processing"},
+        {"id": "WI-110", "title": "Implement User Authentication", "type": "User Story", "state": "Done", "description": "Implement secure authentication with token issuance.", "acceptanceCriteria": "1. Credentials validated\n2. JWT token issued\n3. MFA enforced\n4. Authentication audited", "iteration": "Sprint 3 - Security & Governance"},
+        {"id": "WI-111", "title": "Implement Role-Based Access Control", "type": "User Story", "state": "Done", "description": "Restrict access based on assigned roles.", "acceptanceCriteria": "1. Roles defined\n2. Authorization enforced on all endpoints\n3. Permission checks logged", "iteration": "Sprint 3 - Security & Governance"},
+        {"id": "WI-112", "title": "Implement Multi-Factor Authentication", "type": "User Story", "state": "Done", "description": "MFA challenge required for sensitive operations.", "acceptanceCriteria": "1. Challenge generated\n2. Verification enforced\n3. Backup codes supported", "iteration": "Sprint 3 - Security & Governance"},
+        {"id": "WI-113", "title": "Implement Audit Logging", "type": "User Story", "state": "Done", "description": "All significant business events must be recorded with full traceability.", "acceptanceCriteria": "1. Audit event created per action\n2. Actor and timestamp captured\n3. Audit records immutable", "iteration": "Sprint 3 - Security & Governance"},
+    ],
+    "pull_requests": [
+        {"id": "PR-101", "title": "Register Sample", "status": "Completed", "work_item_id": "WI-101"},
+        {"id": "PR-102", "title": "Validate Sample Metadata", "status": "Completed", "work_item_id": "WI-102"},
+        {"id": "PR-108", "title": "Approve Test Results", "status": "Completed", "work_item_id": "WI-108"},
+        {"id": "PR-110", "title": "Implement User Authentication", "status": "Completed", "work_item_id": "WI-110"},
+        {"id": "PR-301", "title": "Fix Missing Result Validation Checks", "status": "Completed", "bug_id": "BUG-301"},
+        {"id": "PR-302", "title": "Fix Unauthorized Result Approval", "status": "Completed", "bug_id": "BUG-302"},
+    ],
+    "flows": [
+        {"flow_id": "AuthenticateUser-GenerateChallenge", "path_sequence": "AuthService.AuthenticateUser() | MFAService.GenerateChallenge()", "total_calls": 3014, "exception_count": 31, "fragility_score": 0.0103, "environment": "Production US"},
+        {"flow_id": "ApproveResults-ApproveResultsService-AuthorizeUser", "path_sequence": "ResultController.ApproveResults() | ResultService.ApproveResultsService() | AuthorizationService.AuthorizeUser()", "total_calls": 2763, "exception_count": 23, "fragility_score": 0.0083, "environment": "Production US"},
+        {"flow_id": "ValidateResults-ValidateResultsService-WriteAuditEvent-SaveAuditRecord", "path_sequence": "ResultController.ValidateResults() | ResultService.ValidateResultsService() | AuditService.WriteAuditEvent() | AuditRepository.SaveAuditRecord()", "total_calls": 2966, "exception_count": 21, "fragility_score": 0.0071, "environment": "Production US"},
+        {"flow_id": "ReleaseResults-ReleaseResultsService-PublishReportToEhr-SendEmailNotification", "path_sequence": "ResultController.ReleaseResults() | ResultService.ReleaseResultsService() | EhrIntegrationService.PublishReportToEhr() | NotificationService.SendEmailNotification()", "total_calls": 5493, "exception_count": 3, "fragility_score": 0.0005, "environment": "Production US"},
+        {"flow_id": "RegisterSample-RegisterSampleService-SaveSample", "path_sequence": "SampleController.RegisterSample() | SampleService.RegisterSampleService() | SampleRepository.SaveSample()", "total_calls": 4944, "exception_count": 1, "fragility_score": 0.0002, "environment": "Production US"},
+    ],
+    "iterations": [
+        {"id": "ITER-001", "name": "Sprint 1 - Sample Management", "start_date": "2026-01-06", "end_date": "2026-01-19", "state": "Closed", "work_item_count": 5, "bug_count": 3},
+        {"id": "ITER-002", "name": "Sprint 2 - Result Processing", "start_date": "2026-01-20", "end_date": "2026-02-02", "state": "Closed", "work_item_count": 4, "bug_count": 3},
+        {"id": "ITER-003", "name": "Sprint 3 - Security & Governance", "start_date": "2026-02-03", "end_date": "2026-02-16", "state": "Closed", "work_item_count": 4, "bug_count": 2},
     ],
 }
 
@@ -145,14 +190,33 @@ class GraphService:
             return self._demo_query(query, params)
         with self._driver.session() as session:
             result = session.run(query, params or {})
-            return [record.data() for record in result]
+            return [self._serialize_record(record.data()) for record in result]
 
     def execute_write(self, query: str, params: dict[str, Any] = None) -> list[dict]:
         if self._demo_mode:
             return [{"id": "demo-write-ok"}]
         with self._driver.session() as session:
             result = session.run(query, params or {})
-            return [record.data() for record in result]
+            return [self._serialize_record(record.data()) for record in result]
+
+    @staticmethod
+    def _serialize_record(data: dict) -> dict:
+        """Convert Neo4j temporal types to JSON-serializable strings."""
+        for key, value in data.items():
+            if isinstance(value, Neo4jDateTime):
+                data[key] = value.isoformat()
+            elif isinstance(value, Neo4jDate):
+                data[key] = value.isoformat()
+            elif isinstance(value, Neo4jDuration):
+                data[key] = str(value)
+            elif isinstance(value, list):
+                data[key] = [
+                    v.isoformat() if isinstance(v, (Neo4jDateTime, Neo4jDate)) else v
+                    for v in value
+                ]
+            elif isinstance(value, dict):
+                data[key] = GraphService._serialize_record(value)
+        return data
 
     def get_graph_stats(self) -> dict:
         if self._demo_mode:
@@ -164,141 +228,126 @@ class GraphService:
         return {"nodes": nodes, "relationships": rels}
 
     def _demo_query(self, query: str, params: dict[str, Any] = None) -> list[dict]:
-        """Return appropriate demo data based on query content."""
+        """Return appropriate LIMS demo data based on query content."""
         q = query.lower()
+        p = params or {}
 
-        # PromptEngineer / detailed work item context
-        if "wi_title" in query or "wi_description" in query:
-            wi_id = (params or {}).get("work_item_id", "WI-101")
+        # PromptEngineer / detailed work item context (wi_title in RETURN)
+        if "wi_title" in query and "wi_description" in query:
+            wi_id = p.get("work_item_id", "WI-101")
+            wi = next((w for w in DEMO_QUERY_RESULTS["work_items"] if w["id"] == wi_id), DEMO_QUERY_RESULTS["work_items"][0])
             return [
                 {
-                    "wi_title": "Implement user authentication flow",
-                    "wi_description": "As a user, I want to authenticate using email/password or OAuth2 so I can securely access the banking portal.",
-                    "wi_ac": "1. User can login with email/password\\n2. OAuth2 (Google, GitHub) supported\\n3. Session persists for 24h\\n4. Failed attempts locked after 5 tries",
-                    "doc_heading": "Authentication Architecture",
-                    "doc_content": "The authentication module uses JWT tokens with RS256 signing. Refresh tokens stored in HttpOnly cookies with 7-day expiry. OAuth2 flow implements PKCE for public clients.",
-                    "file_path": "src/auth/login_service.py",
-                    "class_name": "LoginService",
-                    "method_name": "authenticate_user",
-                    "method_signature": "async def authenticate_user(self, email: str, password: str) -> AuthToken",
-                    "test_name": "test_authenticate_user_success",
-                    "tested_method": "authenticate_user",
-                    "bug_title": None,
-                    "bug_id": None,
-                    "bug_root_cause": None,
+                    "wi_title": wi["title"],
+                    "wi_description": wi["description"],
+                    "wi_ac": wi["acceptanceCriteria"],
+                    "doc_heading": "Sample Registration",
+                    "doc_content": "Laboratory personnel register samples with accession numbers. Validation ensures completeness of patient demographics and collection details.",
+                    "doc_name": "Functional Requirements Specification",
+                    "file_path": "/src/api/controllers/SampleController.cs",
+                    "class_name": "SampleController",
+                    "method_name": "RegisterSample",
+                    "method_signature": "RegisterSample(RegisterSampleRequest request)",
+                    "test_name": "ShouldRegisterSample",
+                    "tested_method": "RegisterSampleService",
+                    "bug_title": "Duplicate Sample Registration Allowed",
+                    "bug_id": "BUG-201",
+                    "bug_root_cause": "Missing duplicate detection before persistence call",
                 },
                 {
-                    "wi_title": "Implement user authentication flow",
-                    "wi_description": None,
-                    "wi_ac": None,
-                    "doc_heading": "Security Requirements",
-                    "doc_content": "All passwords must be hashed with bcrypt (cost 12). Rate limiting: 5 requests/min on login. CSRF protection via double-submit cookie pattern.",
-                    "file_path": "src/auth/password_utils.py",
-                    "class_name": "PasswordHasher",
-                    "method_name": "hash_password",
-                    "method_signature": "def hash_password(self, raw: str) -> str",
-                    "test_name": "test_hash_password_bcrypt",
-                    "tested_method": "hash_password",
-                    "bug_title": "Password hash timing attack vulnerability",
-                    "bug_id": "BUG-031",
-                    "bug_root_cause": "Used string comparison instead of constant-time compare for hash validation",
-                },
-                {
-                    "wi_title": None,
-                    "wi_description": None,
-                    "wi_ac": None,
-                    "doc_heading": "Session Management",
-                    "doc_content": "Sessions stored in Redis with TTL. Sliding window refresh. Concurrent session limit: 3 per user.",
-                    "file_path": "src/auth/session_manager.py",
-                    "class_name": "SessionManager",
-                    "method_name": "create_session",
-                    "method_signature": "async def create_session(self, user_id: str, device_info: dict) -> Session",
-                    "test_name": "test_create_session_limit",
-                    "tested_method": "create_session",
-                    "bug_title": "Session not invalidated on password change",
-                    "bug_id": "BUG-028",
-                    "bug_root_cause": "Missing event broadcast to session store when password updated",
+                    "wi_title": None, "wi_description": None, "wi_ac": None,
+                    "doc_heading": "Sample Accessioning",
+                    "doc_content": "Accessioning confirms sample suitability and validates all required information before testing workflows begin.",
+                    "doc_name": "Functional Requirements Specification",
+                    "file_path": "/src/services/SampleService.cs",
+                    "class_name": "SampleService",
+                    "method_name": "ValidateSampleMetadata",
+                    "method_signature": "ValidateSampleMetadata()",
+                    "test_name": None, "tested_method": None,
+                    "bug_title": "Invalid Sample Type Accepted",
+                    "bug_id": "BUG-202",
+                    "bug_root_cause": "Sample type validation rules incomplete in metadata validator",
                 },
             ]
 
-        # Functional reviewer
-        elif "acceptance_criteria" in query:
+        # Functional reviewer (acceptance_criteria in RETURN)
+        elif "acceptance_criteria" in query and "work_item_id" in query:
+            wi_id = p.get("work_item_id", "WI-101")
+            wi = next((w for w in DEMO_QUERY_RESULTS["work_items"] if w["id"] == wi_id), DEMO_QUERY_RESULTS["work_items"][0])
             return [
                 {
-                    "acceptance_criteria": "1. Login with email/password\\n2. OAuth2 supported\\n3. Session persists 24h\\n4. Account lockout after 5 failed attempts",
-                    "wi_title": "Implement user authentication flow",
-                    "file_path": "src/auth/login_service.py",
-                    "class_name": "LoginService",
-                    "method_name": "authenticate_user",
-                    "test_name": "test_authenticate_user_success",
-                    "test_status": "Passing",
+                    "acceptance_criteria": wi.get("acceptanceCriteria", "N/A"),
+                    "wi_title": wi["title"],
+                    "class_name": "SampleService",
+                    "method_name": "RegisterSampleService",
+                    "file_path": "/src/services/SampleService.cs",
+                    "test_name": "ShouldRegisterSample",
+                    "tested_method": "RegisterSampleService",
                 },
             ]
 
-        # Security reviewer
-        elif "securityfinding" in q or "severity" in q or "has_finding" in q:
+        # Security reviewer (HAS_FINDING)
+        elif "has_finding" in q or ("pr_id" in q and "method_name" in query):
             return [
-                {"rule": "sql-injection", "severity": "Critical", "line": 42, "status": "Open", "source": "SonarQube", "method": "authenticate_user", "class_name": "LoginService", "file": "src/auth/login_service.py"},
-                {"rule": "hardcoded-secret", "severity": "High", "line": 15, "status": "Open", "source": "Trivy", "method": "__init__", "class_name": "Settings", "file": "config/settings.py"},
-                {"rule": "missing-csrf", "severity": "High", "line": 28, "status": "Resolved", "source": "SonarQube", "method": "validate_request", "class_name": "CsrfMiddleware", "file": "middleware/csrf.py"},
-                {"rule": "weak-hash-md5", "severity": "Critical", "line": 7, "status": "Open", "source": "SonarQube", "method": "hash_password", "class_name": "PasswordHasher", "file": "src/auth/password_utils.py"},
-                {"rule": "open-redirect", "severity": "Medium", "line": 33, "status": "Open", "source": "Trivy", "method": "handle_callback", "class_name": "OAuthCallback", "file": "src/auth/callback_handler.py"},
-                {"rule": "verbose-errors", "severity": "Low", "line": 55, "status": "Open", "source": "SonarQube", "method": "handle_exception", "class_name": "ErrorHandler", "file": "middleware/error_handler.py"},
-            ]
-
-        # Test case constructor
-        elif "test" in q and ("workitem" in q or "work_item" in q):
-            return [
-                {"wi_title": "Implement user authentication flow", "ac": "Login with email/password", "class_name": "LoginService", "method_name": "authenticate_user", "file_path": "src/auth/login_service.py"},
-                {"wi_title": "Implement user authentication flow", "ac": "OAuth2 supported", "class_name": "OAuthProvider", "method_name": "handle_callback", "file_path": "src/auth/oauth_provider.py"},
-            ]
-
-        # Work items generic (must be before "iteration" check since WI query also joins Iteration)
-        elif "workitem" in q or "work_item" in q:
-            items = DEMO_QUERY_RESULTS["work_items"]
-            if params and "work_item_id" in params:
-                return [i for i in items if i["id"] == params["work_item_id"]] or items[:1]
-            return items
-
-        # Documentor / iterations (standalone iteration queries)
-        elif "iteration" in q or "sprint" in q:
-            return DEMO_QUERY_RESULTS["iterations"]
-
-        # Release planner
-        elif "pipeline" in q or "deployment" in q or "release" in q:
-            return [
-                {"pipeline_name": "Build-API", "env": "production", "last_status": "Succeeded", "changed_files": 4, "component": "auth-service"},
-                {"pipeline_name": "Build-Frontend", "env": "production", "last_status": "Succeeded", "changed_files": 2, "component": "web-portal"},
-                {"pipeline_name": "Deploy-Infra", "env": "staging", "last_status": "Failed", "changed_files": 1, "component": "infrastructure"},
+                {"method_name": "RegisterSampleService", "class_name": "SampleService", "file_path": "/src/services/SampleService.cs", "finding_rule": None, "finding_severity": None, "line_number": None, "finding_status": None, "finding_source": None},
+                {"method_name": "ValidateSampleMetadata", "class_name": "SampleService", "file_path": "/src/services/SampleService.cs", "finding_rule": None, "finding_severity": None, "line_number": None, "finding_status": None, "finding_source": None},
             ]
 
         # Log analyzer / flows
-        elif "flow" in q or "metric" in q or "incident" in q:
+        elif "flow" in q and ("metric" in q or "fragility" in q):
             return DEMO_QUERY_RESULTS["flows"]
 
-        # Pull requests
-        elif "pullrequest" in q or "pull_request" in q or "pr" in q:
-            prs = DEMO_QUERY_RESULTS["pull_requests"]
-            if params and "pr_id" in params:
-                return [p for p in prs if p["id"] == params["pr_id"]] or prs[:1]
-            return prs
-
-        # Traceability
-        elif "traced_to" in q or "traceab" in q:
+        # Documentor — iteration work items
+        elif "iteration_name" in q or ("iteration" in q and "wi_title" in query):
+            iter_name = p.get("iteration_name", "Sprint 1 - Sample Management")
             return [
-                {"source_type": "WorkItem", "source_id": "WI-101", "source_title": "Implement user authentication flow", "target_type": "PullRequest", "target_id": "PR-201", "rel": "LINKED_TO"},
-                {"source_type": "PullRequest", "source_id": "PR-201", "target_type": "Commit", "target_id": "abc1234", "rel": "CONTAINS_COMMIT", "target_title": "feat: OAuth2 provider integration"},
-                {"source_type": "Commit", "source_id": "abc1234", "target_type": "File", "target_id": "src/auth/login_service.py", "rel": "CHANGED_FILE", "target_title": "login_service.py"},
-                {"source_type": "File", "source_id": "src/auth/login_service.py", "target_type": "Method", "target_id": "authenticate_user", "rel": "CONTAINS", "target_title": "LoginService.authenticate_user()"},
-                {"source_type": "Method", "source_id": "authenticate_user", "target_type": "UnitTest", "target_id": "test_auth_success", "rel": "TESTED_BY", "target_title": "test_authenticate_user_success"},
+                {"wi_title": w["title"], "wi_type": w["type"], "wi_state": w["state"], "wi_description": w["description"], "doc_heading": None, "doc_name": None}
+                for w in DEMO_QUERY_RESULTS["work_items"]
+                if w.get("iteration") == iter_name
+            ] or [{"wi_title": w["title"], "wi_type": w["type"], "wi_state": w["state"], "wi_description": w["description"], "doc_heading": None, "doc_name": None} for w in DEMO_QUERY_RESULTS["work_items"][:5]]
+
+        # Release planner — files changed in iteration
+        elif "iteration_name" in q and ("file_path" in query or "commit" in q):
+            return [
+                {"file_path": "/src/api/controllers/SampleController.cs", "file_name": "SampleController.cs", "commit_hash": "commit-101", "commit_message": "Implement sample registration workflow", "pipeline_name": "Sample Service Pipeline", "release_name": "2026.1: Sprint 1 Release"},
+                {"file_path": "/src/services/SampleService.cs", "file_name": "SampleService.cs", "commit_hash": "commit-102", "commit_message": "Implement sample metadata validation", "pipeline_name": "Sample Service Pipeline", "release_name": "2026.1: Sprint 1 Release"},
+                {"file_path": "/src/persistence/SampleRepository.cs", "file_name": "SampleRepository.cs", "commit_hash": "commit-101", "commit_message": "Implement sample registration workflow", "pipeline_name": "Sample Service Pipeline", "release_name": "2026.1: Sprint 1 Release"},
             ]
 
-        # Documents / sections
-        elif "document" in q:
+        # Traceability
+        elif "work_item_id" in q and "pr_id" in query:
+            wi_id = p.get("work_item_id", "WI-101")
+            wi = next((w for w in DEMO_QUERY_RESULTS["work_items"] if w["id"] == wi_id), DEMO_QUERY_RESULTS["work_items"][0])
             return [
-                {"heading": "Authentication Architecture", "content": "JWT tokens with RS256 signing. Refresh tokens stored in HttpOnly cookies.", "doc_name": "System Design Document"},
-                {"heading": "Security Requirements", "content": "Bcrypt cost 12. Rate limiting 5 req/min on login. CSRF double-submit.", "doc_name": "Security Policy"},
-                {"heading": "API Specifications", "content": "POST /auth/login, POST /auth/refresh, POST /auth/logout, GET /auth/me", "doc_name": "API Reference"},
+                {"wi_title": wi["title"], "wi_id": wi_id, "pr_title": "Register Sample", "pr_id": "PR-101", "commit_hash": "commit-101", "commit_message": "Implement sample registration workflow", "file_path": "/src/api/controllers/SampleController.cs", "class_name": "SampleController", "method_name": "RegisterSample", "test_name": "ShouldRegisterSample", "security_finding": None, "doc_section": "Sample Registration"},
+                {"wi_title": None, "wi_id": None, "pr_title": None, "pr_id": None, "commit_hash": "commit-101", "commit_message": None, "file_path": "/src/services/SampleService.cs", "class_name": "SampleService", "method_name": "RegisterSampleService", "test_name": "ShouldRegisterSample", "security_finding": None, "doc_section": None},
+            ]
+
+        # Work items
+        elif "workitem" in q or "work_item" in q:
+            items = DEMO_QUERY_RESULTS["work_items"]
+            if "work_item_id" in p:
+                return [i for i in items if i["id"] == p["work_item_id"]] or items[:1]
+            return items
+
+        # Pull requests
+        elif "pullrequest" in q or "pr_id" in q:
+            prs = DEMO_QUERY_RESULTS["pull_requests"]
+            if "pr_id" in p:
+                return [pr for pr in prs if pr["id"] == p["pr_id"]] or prs[:1]
+            return prs
+
+        # Iterations
+        elif "iteration" in q:
+            return DEMO_QUERY_RESULTS["iterations"]
+
+        # Documents / sections
+        elif "documentsection" in q or "document" in q:
+            search = p.get("search_text", "")
+            return [
+                {"heading": "Sample Registration", "content": "Biological samples arrive from hospitals and collection centres. Each sample receives a unique accession number.", "doc_name": "Functional Requirements Specification"},
+                {"heading": "Result Validation", "content": "Validation activities compare results against reference ranges and review quality control data before approval.", "doc_name": "Result Processing Standard Operating Procedure"},
+                {"heading": "Authentication Standards", "content": "Authentication events contribute to auditability and support investigation activities.", "doc_name": "Security and Compliance Guidelines"},
             ]
 
         # Default

@@ -36,9 +36,16 @@ export const api = {
   getWorkItems: () => fetchApi<any[]>('/api/graph/work-items'),
   getWorkItemDetail: (id: string) => fetchApi<any[]>(`/api/graph/work-items/${id}`),
   getPullRequests: () => fetchApi<any[]>('/api/graph/pull-requests'),
-  getFlows: () => fetchApi<any[]>('/api/graph/flows'),
+  getFlows: (environment?: string) =>
+    fetchApi<any[]>(`/api/graph/flows${environment ? `?environment=${encodeURIComponent(environment)}` : ''}`),
+  getEnvironments: () => fetchApi<any[]>('/api/graph/environments'),
   getSecurityFindings: () => fetchApi<any[]>('/api/graph/security-findings'),
   getIterations: () => fetchApi<any[]>('/api/graph/iterations'),
+  getIncidents: () => fetchApi<any[]>('/api/graph/incidents'),
+  getNodesByLabel: (label: string, limit = 25) =>
+    fetchApi<any[]>(`/api/graph/nodes/${encodeURIComponent(label)}?limit=${limit}`),
+  getFlowMetrics: (flowName: string, periodType: string = 'DAILY', environment?: string) =>
+    fetchApi<any[]>(`/api/graph/flows/${encodeURIComponent(flowName)}/metrics?period_type=${periodType}${environment ? `&environment=${encodeURIComponent(environment)}` : ''}`),
 
   // Live demo: governance injection
   injectCriticalFinding: (prId: string) =>
