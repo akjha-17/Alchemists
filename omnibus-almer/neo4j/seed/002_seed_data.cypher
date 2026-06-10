@@ -16,7 +16,13 @@ url: 'https://sharepoint.com/docs/doc-001'
 section_id: 'DOC001_SEC01',
 title: 'Sample Registration',
 section_order: 1,
-content: '',
+content: '### Sample Registration
+
+Sample registration represents the first stage of the laboratory testing lifecycle. Biological samples arrive from hospitals, collection centers, physician offices, and partner laboratories. Before testing activities can begin, each sample must be uniquely identified and associated with the correct patient and clinical context.
+
+The registration process captures patient demographics, ordering physician information, collection details, sample type, and priority level. Once registered, a sample receives a unique accession number that serves as the primary identifier throughout its lifecycle within the laboratory.
+
+Accurate registration is critical because all downstream testing, reporting, auditing, and compliance activities depend upon the information captured during this stage.',
 embedding_vector: []
 }),
 
@@ -24,7 +30,13 @@ embedding_vector: []
 section_id: 'DOC001_SEC02',
 title: 'Sample Accessioning',
 section_order: 2,
-content: '',
+content: '### Sample Accessioning
+
+Following registration, samples enter the accessioning process. This stage confirms that a received sample is suitable for laboratory processing and that all required information has been provided.
+
+Laboratory personnel review sample integrity, labeling, collection details, and supporting documentation before a sample is accepted into testing workflows. Samples that do not meet laboratory standards may be rejected, quarantined, or returned for recollection depending on laboratory policies.
+
+Accessioning establishes the operational starting point for laboratory processing and ensures that testing resources are allocated only to valid samples.',
 embedding_vector: []
 }),
 
@@ -32,7 +44,15 @@ embedding_vector: []
 section_id: 'DOC001_SEC03',
 title: 'Test Order Management',
 section_order: 3,
-content: '',
+content: '### Test Order Management
+
+Laboratory testing is organized around test orders that define the diagnostic analyses to be performed on a sample.
+
+A test order may contain a single laboratory test or a collection of related tests requested as part of a diagnostic panel. Test orders are associated with patients, samples, ordering providers, and responsible laboratory departments.
+
+Throughout the testing lifecycle, test orders serve as the primary mechanism for tracking requested work, laboratory workload, processing status, and reporting obligations.
+
+Effective management of test orders ensures traceability from the original clinical request through final result delivery.',
 embedding_vector: []
 }),
 
@@ -40,7 +60,13 @@ embedding_vector: []
 section_id: 'DOC001_SEC04',
 title: 'Result Entry',
 section_order: 4,
-content: '',
+content: '### Result Entry
+
+Result entry represents the process through which laboratory observations and measurements are recorded within the system.
+
+Laboratory personnel enter results produced by diagnostic instruments, manual testing procedures, or external reference laboratories. Depending on the nature of the test, results may consist of numeric measurements, textual observations, categorical findings, images, or supporting attachments.
+
+Result entry serves as the foundation for subsequent quality review and clinical interpretation activities. Maintaining accurate and complete result information is essential to ensuring reliable patient outcomes.',
 embedding_vector: []
 }),
 
@@ -48,7 +74,13 @@ embedding_vector: []
 section_id: 'DOC001_SEC05',
 title: 'Result Validation',
 section_order: 5,
-content: '',
+content: '### Result Validation
+
+Before laboratory findings can be released, entered results undergo validation to verify quality, consistency, and completeness.
+
+Validation activities focus on identifying missing information, unexpected values, instrument inconsistencies, and potential data entry errors. Laboratory personnel review submitted results within the context of reference ranges, testing methodologies, and established quality procedures.
+
+Validation acts as a quality control checkpoint that helps ensure laboratory findings are suitable for clinical use and downstream reporting.',
 embedding_vector: []
 }),
 
@@ -56,7 +88,13 @@ embedding_vector: []
 section_id: 'DOC001_SEC06',
 title: 'Result Approval',
 section_order: 6,
-content: '',
+content: '### Result Approval
+
+Result approval is the final quality assurance stage before laboratory findings become part of the official patient record.
+
+Authorized laboratory personnel review validated results and confirm that all required verification activities have been completed. Approval establishes accountability for released results and records the responsible reviewer as part of the laboratory audit trail.
+
+Once approved, laboratory findings become available for reporting, clinical review, and integration with downstream healthcare systems.',
 embedding_vector: []
 }),
 
@@ -64,7 +102,13 @@ embedding_vector: []
 section_id: 'DOC001_SEC07',
 title: 'Report Generation',
 section_order: 7,
-content: '',
+content: '### Report Generation
+
+Laboratory reports provide the primary mechanism for communicating test results to clinicians, healthcare providers, and external systems.
+
+Reports combine patient information, test details, laboratory findings, reference ranges, and approval information into a format suitable for clinical interpretation. Reports may be delivered electronically, exported as documents, or transmitted through healthcare integration channels.
+
+Generated reports represent the final output of the laboratory testing process and serve as an official record of diagnostic findings.',
 embedding_vector: []
 }),
 
@@ -72,7 +116,13 @@ embedding_vector: []
 section_id: 'DOC001_SEC08',
 title: 'User Authentication',
 section_order: 8,
-content: '',
+content: '### User Authentication
+
+Authentication establishes the identity of users interacting with the laboratory system.
+
+Laboratory environments typically involve multiple user groups including technicians, supervisors, quality managers, administrators, auditors, and support personnel. Authentication mechanisms ensure that users can be uniquely identified before accessing laboratory data and functionality.
+
+Authentication records also contribute to compliance, auditability, and operational accountability by associating user actions with verified identities.',
 embedding_vector: []
 }),
 
@@ -80,7 +130,13 @@ embedding_vector: []
 section_id: 'DOC001_SEC09',
 title: 'Role-Based Access Control',
 section_order: 9,
-content: '',
+content: '### Role-Based Access Control
+
+Different laboratory roles require access to different information and operational capabilities.
+
+Role-based access control provides a mechanism for aligning system permissions with organizational responsibilities. Laboratory technicians, supervisors, quality personnel, auditors, and administrators interact with the system in different ways and require different levels of access.
+
+Access control helps protect sensitive patient information, enforce segregation of duties, and ensure compliance with regulatory requirements governing laboratory operations.',
 embedding_vector: []
 }),
 
@@ -88,7 +144,13 @@ embedding_vector: []
 section_id: 'DOC001_SEC10',
 title: 'Audit Trail Requirements',
 section_order: 10,
-content: '',
+content: '### Audit Trail Requirements
+
+Laboratory systems operate within highly regulated environments where accountability, traceability, and compliance are essential.
+
+Audit trails provide a historical record of significant business events occurring within the system. These records capture user activities, data modifications, workflow transitions, and administrative actions throughout the lifecycle of laboratory operations.
+
+Audit information supports regulatory inspections, quality investigations, operational reviews, incident investigations, and forensic analysis. As a result, audit records become a critical component of organizational governance and compliance programs.',
 embedding_vector: []
 }),
 
@@ -123,7 +185,15 @@ url: 'https://sharepoint.com/docs/doc-002'
 section_id: 'DOC002_SEC01',
 title: 'System Overview',
 section_order: 1,
-content: '',
+content: '### System Overview
+
+The Laboratory Information Management System (LIMS) is implemented as a web-based platform that supports sample lifecycle management, laboratory operations, result processing, reporting, and compliance requirements.
+
+The application follows a layered architecture that separates presentation, business logic, persistence, and integration concerns. This approach promotes maintainability, scalability, and traceability across laboratory workflows.
+
+Core business capabilities include sample registration, test order management, result processing, report generation, authentication, authorization, and auditing.
+
+The platform is designed to support multiple laboratory departments while maintaining a consistent operational model and centralized governance.',
 embedding_vector: []
 }),
 
@@ -131,7 +201,17 @@ embedding_vector: []
 section_id: 'DOC002_SEC02',
 title: 'API Layer Architecture',
 section_order: 2,
-content: '',
+content: '### API Layer Architecture
+
+The API layer serves as the primary entry point into the application.
+
+RESTful endpoints expose business capabilities such as sample registration, test order management, result processing, reporting, and user administration.
+
+Controllers are responsible for request validation, authentication enforcement, authorization checks, and orchestration of downstream services.
+
+Business logic is intentionally excluded from controllers to ensure consistent behavior across user interfaces, integrations, and automated workflows.
+
+The API layer also serves as the integration point for external healthcare systems and reporting consumers.',
 embedding_vector: []
 }),
 
@@ -139,7 +219,23 @@ embedding_vector: []
 section_id: 'DOC002_SEC03',
 title: 'Business Services Architecture',
 section_order: 3,
-content: '',
+content: '### Business Services Architecture
+
+Business services encapsulate laboratory workflows and domain-specific processing logic.
+
+Services coordinate validation activities, workflow transitions, audit recording, notification generation, and interactions with persistence components.
+
+Major service areas include:
+
+* Sample Management
+* Test Order Management
+* Result Processing
+* Report Generation
+* User Management
+* Notification Management
+* Audit Management
+
+Service boundaries are aligned with business capabilities to simplify ownership and future enhancement activities.',
 embedding_vector: []
 }),
 
@@ -147,7 +243,17 @@ embedding_vector: []
 section_id: 'DOC002_SEC04',
 title: 'Authentication & Authorization Architecture',
 section_order: 4,
-content: '',
+content: '### Authentication & Authorization Architecture
+
+Authentication and authorization responsibilities are centralized within dedicated security services.
+
+Authentication services validate user identity through credentials, multi-factor authentication, or federated identity providers.
+
+Authorization services evaluate user permissions based on assigned roles and access policies.
+
+Protected business operations rely upon centralized authorization decisions rather than implementing security checks individually within business modules.
+
+This architecture promotes consistency, simplifies governance, and reduces security risk.',
 embedding_vector: []
 }),
 
@@ -155,7 +261,21 @@ embedding_vector: []
 section_id: 'DOC002_SEC05',
 title: 'Notification Architecture',
 section_order: 5,
-content: '',
+content: '### Notification Architecture
+
+The notification subsystem manages communication generated by business events occurring within the laboratory platform.
+
+Examples include:
+
+* Sample processing updates
+* Result approval notifications
+* Report availability notifications
+* Security alerts
+* Administrative events
+
+Notification delivery channels may include email, messaging systems, and external integration endpoints.
+
+Notification processing occurs independently of primary business workflows to minimize operational impact on laboratory processing activities.',
 embedding_vector: []
 }),
 
@@ -163,7 +283,24 @@ embedding_vector: []
 section_id: 'DOC002_SEC06',
 title: 'Database Architecture',
 section_order: 6,
-content: '',
+content: '### Database Architecture
+
+The persistence layer stores operational, security, and audit information required by the laboratory platform.
+
+Core data domains include:
+
+* Patients
+* Samples
+* Test Orders
+* Test Results
+* Reports
+* Users
+* Roles
+* Audit Records
+
+Relationships between these domains provide traceability from sample intake through result delivery.
+
+The database architecture prioritizes data integrity, auditability, and historical traceability to support laboratory compliance requirements.',
 embedding_vector: []
 }),
 
@@ -171,7 +308,21 @@ embedding_vector: []
 section_id: 'DOC002_SEC07',
 title: 'Integration Architecture',
 section_order: 7,
-content: '',
+content: '### Integration Architecture
+
+The platform supports integration with external healthcare and laboratory systems.
+
+Typical integrations include:
+
+* Electronic Health Record (EHR) systems
+* Laboratory instruments
+* Identity providers
+* Notification providers
+* Reporting consumers
+
+Integration components are responsible for protocol translation, message validation, error handling, and operational monitoring.
+
+The architecture isolates integration concerns from core business services to reduce coupling between external systems and internal workflows.',
 embedding_vector: []
 }),
 
@@ -179,7 +330,17 @@ embedding_vector: []
 section_id: 'DOC002_SEC08',
 title: 'Deployment Architecture',
 section_order: 8,
-content: '',
+content: '### Deployment Architecture
+
+The platform is deployed as a collection of application services operating within a containerized environment.
+
+Application instances are deployed behind load balancers and communicate with centralized database and messaging infrastructure.
+
+Separate deployment environments support development, testing, validation, and production activities.
+
+Operational monitoring, audit logging, and security scanning are integrated into deployment workflows to support reliability and governance objectives.
+
+The deployment architecture is designed to support horizontal scaling, controlled release management, and operational resilience across multiple laboratory regions.',
 embedding_vector: []
 }),
 
@@ -213,7 +374,15 @@ url: 'https://sharepoint.com/docs/doc-003'
 section_id: 'DOC003_SEC01',
 title: 'Register Sample',
 section_order: 1,
-content: '',
+content: '### Register Sample
+
+Sample registration begins when a biological specimen is received by the laboratory from a healthcare provider, collection center, or external laboratory.
+
+Laboratory personnel verify that accompanying documentation is present and that the sample container is clearly labeled. Relevant patient and order information is reviewed before registration activities begin.
+
+During registration, the laboratory technician records patient details, ordering provider information, collection details, sample type, and processing priority. A unique accession number is assigned to the sample and becomes the primary identifier used throughout laboratory processing.
+
+Upon successful registration, the sample becomes available for accessioning and downstream testing workflows.',
 embedding_vector: []
 }),
 
@@ -221,7 +390,15 @@ embedding_vector: []
 section_id: 'DOC003_SEC02',
 title: 'Validate Sample Metadata',
 section_order: 2,
-content: '',
+content: '### Validate Sample Metadata
+
+Following registration, sample metadata is reviewed to ensure completeness and consistency.
+
+Laboratory personnel verify that patient identifiers, collection dates, specimen types, and ordering information align with the accompanying requisition. Any discrepancies are investigated before the sample proceeds further in the laboratory process.
+
+Common validation issues include incomplete patient information, missing collection timestamps, invalid specimen types, and duplicate registration attempts.
+
+Accurate metadata is essential for maintaining traceability and ensuring that test results are associated with the correct patient record.',
 embedding_vector: []
 }),
 
@@ -229,7 +406,21 @@ embedding_vector: []
 section_id: 'DOC003_SEC03',
 title: 'Assign Laboratory',
 section_order: 3,
-content: '',
+content: '### Assign Laboratory
+
+Once registration and validation activities are complete, samples are assigned to the appropriate laboratory department for processing.
+
+Assignment decisions are based on factors such as requested tests, specimen type, laboratory specialization, and current workload.
+
+Examples of receiving departments may include:
+
+* Hematology
+* Clinical Chemistry
+* Microbiology
+* Molecular Diagnostics
+* Pathology
+
+Assignment activities establish responsibility for subsequent testing workflows and allow laboratory managers to monitor operational workload distribution.',
 embedding_vector: []
 }),
 
@@ -237,7 +428,17 @@ embedding_vector: []
 section_id: 'DOC003_SEC04',
 title: 'Handle Registration Exceptions',
 section_order: 4,
-content: '',
+content: '### Handle Registration Exceptions
+
+Not all received samples can proceed directly into laboratory processing.
+
+Registration exceptions occur when samples are damaged, improperly labeled, missing documentation, contain conflicting patient information, or fail laboratory acceptance criteria.
+
+When an exception is identified, laboratory personnel document the issue, notify the appropriate stakeholders, and determine the appropriate disposition of the sample.
+
+Depending on organizational policies, a sample may be rejected, placed on hold pending clarification, or accepted with documented exceptions.
+
+All exception handling activities are recorded to support traceability, quality management, and regulatory compliance requirements.',
 embedding_vector: []
 }),
 
@@ -267,7 +468,15 @@ url: 'https://sharepoint.com/docs/doc-004'
 section_id: 'DOC004_SEC01',
 title: 'Enter Test Results',
 section_order: 1,
-content: '',
+content: '### Enter Test Results
+
+Result entry begins when laboratory testing activities have been completed and findings are ready to be recorded within the laboratory system.
+
+Results may originate from automated laboratory instruments, manual testing procedures, external reference laboratories, or specialized diagnostic equipment. Laboratory personnel are responsible for ensuring that the recorded information accurately reflects the observed findings.
+
+Depending on the nature of the test, result information may include quantitative measurements, qualitative observations, interpretive comments, images, attachments, or supporting documentation.
+
+Accurate result entry is essential because all downstream validation, approval, reporting, and clinical decision-making activities depend upon the information recorded during this stage.',
 embedding_vector: []
 }),
 
@@ -275,7 +484,15 @@ embedding_vector: []
 section_id: 'DOC004_SEC02',
 title: 'Validate Test Results',
 section_order: 2,
-content: '',
+content: '### Validate Test Results
+
+Following result entry, laboratory personnel perform validation activities to assess the completeness, consistency, and reliability of recorded findings.
+
+Validation activities may include comparison against reference ranges, review of quality control data, verification of instrument outputs, and confirmation that all required observations have been captured.
+
+Unexpected values, missing information, inconsistent measurements, or quality concerns are investigated before results proceed further in the laboratory workflow.
+
+Validation serves as a quality assurance checkpoint intended to reduce the risk of inaccurate or incomplete information reaching clinicians and patients.',
 embedding_vector: []
 }),
 
@@ -283,7 +500,15 @@ embedding_vector: []
 section_id: 'DOC004_SEC03',
 title: 'Approve Test Results',
 section_order: 3,
-content: '',
+content: '### Approve Test Results
+
+Once validation activities have been completed, results are reviewed by authorized laboratory personnel responsible for final approval.
+
+The approval process confirms that laboratory procedures have been followed, validation activities have been completed, and the resulting information is suitable for clinical use.
+
+Approval establishes accountability for released laboratory findings and creates a formal record of the responsible reviewer, approval time, and supporting comments when required.
+
+Approved results become part of the official laboratory record and are eligible for distribution through reporting channels.',
 embedding_vector: []
 }),
 
@@ -291,7 +516,15 @@ embedding_vector: []
 section_id: 'DOC004_SEC04',
 title: 'Release Approved Results',
 section_order: 4,
-content: '',
+content: '### Release Approved Results
+
+Following approval, laboratory results are made available to authorized consumers through reporting and integration channels.
+
+Result delivery may occur through generated laboratory reports, healthcare information systems, electronic medical records, secure messaging platforms, or external reporting interfaces.
+
+Released results represent the final outcome of laboratory testing activities and may be consumed by physicians, specialists, healthcare organizations, researchers, and regulatory stakeholders.
+
+The release process also ensures that result availability, delivery status, and distribution activities remain traceable for auditing, compliance, and operational support purposes.',
 embedding_vector: []
 }),
 
@@ -321,7 +554,15 @@ url: 'https://sharepoint.com/docs/doc-005'
 section_id: 'DOC005_SEC01',
 title: 'Incident Identification',
 section_order: 1,
-content: '',
+content: '### Incident Identification
+
+Production incidents are events that negatively impact the availability, reliability, performance, security, or correctness of laboratory operations.
+
+Incidents may be reported by laboratory personnel, monitoring systems, healthcare providers, external integrations, or operational support teams. Common indicators include application errors, workflow failures, processing delays, authentication problems, unexpected system behavior, and failed integrations.
+
+Early identification is essential to minimize disruption to laboratory operations and reduce the risk of delayed testing, reporting, or clinical decision-making.
+
+When an incident is identified, support personnel should record the observed symptoms, affected workflows, impacted users, and any known environmental conditions that may assist investigation activities.',
 embedding_vector: []
 }),
 
@@ -329,7 +570,15 @@ embedding_vector: []
 section_id: 'DOC005_SEC02',
 title: 'Incident Triage',
 section_order: 2,
-content: '',
+content: '### Incident Triage
+
+Triage activities focus on understanding the scope, severity, and operational impact of an incident.
+
+Support personnel assess which business processes are affected, determine whether the issue is localized or widespread, and identify any immediate risks to laboratory operations.
+
+Particular attention should be given to workflows involving sample registration, result processing, result approval, and report generation, as these activities directly affect laboratory throughput and patient outcomes.
+
+During triage, support teams establish incident severity, prioritize investigation activities, and coordinate communication with relevant stakeholders.',
 embedding_vector: []
 }),
 
@@ -337,7 +586,21 @@ embedding_vector: []
 section_id: 'DOC005_SEC03',
 title: 'Common Failure Scenarios',
 section_order: 3,
-content: '',
+content: '### Common Failure Scenarios
+
+Several categories of operational issues are commonly encountered within laboratory environments.
+
+Authentication failures may prevent users from accessing critical functionality.
+
+Sample registration failures may prevent new specimens from entering laboratory workflows.
+
+Result processing failures may delay validation, approval, or release of laboratory findings.
+
+Integration failures may interrupt communication with external healthcare systems, laboratory instruments, or notification providers.
+
+Performance degradation may cause increased response times, workflow delays, and reduced operational efficiency during periods of high laboratory activity.
+
+Understanding these recurring failure patterns can significantly accelerate investigation and resolution activities.',
 embedding_vector: []
 }),
 
@@ -345,7 +608,15 @@ embedding_vector: []
 section_id: 'DOC005_SEC04',
 title: 'Recovery Procedures',
 section_order: 4,
-content: '',
+content: '### Recovery Procedures
+
+Recovery activities focus on restoring normal laboratory operations while minimizing disruption to ongoing testing and reporting activities.
+
+Support personnel should first verify the scope of impact and determine whether recovery actions can be performed safely without compromising data integrity or laboratory traceability requirements.
+
+Recovery procedures may involve restarting application services, reprocessing failed transactions, restoring connectivity to external systems, recovering messaging infrastructure, or executing approved rollback activities.
+
+All recovery actions should be documented to support post-incident review and future operational learning.',
 embedding_vector: []
 }),
 
@@ -353,7 +624,17 @@ embedding_vector: []
 section_id: 'DOC005_SEC05',
 title: 'Escalation Procedures',
 section_order: 5,
-content: '',
+content: '### Escalation Procedures
+
+Some incidents require escalation beyond first-line operational support teams.
+
+Escalation may be necessary when incidents involve critical business workflows, security concerns, data integrity risks, regulatory compliance implications, or prolonged service degradation.
+
+Support personnel should engage the appropriate technical specialists, laboratory stakeholders, and management representatives based on the nature of the incident.
+
+Escalation activities should include clear communication regarding current status, known impacts, ongoing investigation efforts, and expected next steps.
+
+Effective escalation ensures that complex incidents receive appropriate expertise while maintaining visibility across affected stakeholders.',
 embedding_vector: []
 }),
 
@@ -384,7 +665,13 @@ url: 'https://sharepoint.com/docs/doc-006'
 section_id: 'DOC006_SEC01',
 title: 'Authentication Standards',
 section_order: 1,
-content: '',
+content: '### Authentication Standards
+
+Authentication establishes trust in the identity of users accessing the laboratory platform. Every interaction with protected system functionality should be attributable to a verified user identity.
+
+User authentication mechanisms are expected to support organizational security requirements while maintaining usability for laboratory personnel operating in time-sensitive environments.
+
+Authentication controls should be consistently applied across user interfaces, administrative functions, APIs, and external integrations. Authentication events contribute to auditability and support investigation activities when abnormal behavior or security concerns are identified.',
 embedding_vector: []
 }),
 
@@ -392,7 +679,15 @@ embedding_vector: []
 section_id: 'DOC006_SEC02',
 title: 'Authorization Standards',
 section_order: 2,
-content: '',
+content: '### Authorization Standards
+
+Authorization governs what actions an authenticated user is permitted to perform within the system.
+
+Access to patient information, laboratory workflows, administrative functions, and operational data should be aligned with business responsibilities and organizational policies. Users should only have access to the information and capabilities necessary to perform their assigned duties.
+
+Authorization decisions should be consistently enforced across all application components to reduce the risk of unauthorized data access, workflow manipulation, or privilege escalation.
+
+Periodic review of assigned permissions helps ensure continued alignment between operational responsibilities and granted access.',
 embedding_vector: []
 }),
 
@@ -400,7 +695,15 @@ embedding_vector: []
 section_id: 'DOC006_SEC03',
 title: 'Multi-Factor Authentication Requirements',
 section_order: 3,
-content: '',
+content: '### Multi-Factor Authentication Requirements
+
+Multi-factor authentication provides an additional layer of protection for user accounts and sensitive laboratory operations.
+
+Authentication factors may include knowledge-based credentials, possession-based devices, or approved identity verification mechanisms. The objective is to reduce the likelihood of unauthorized access resulting from compromised credentials.
+
+Additional authentication requirements may be applied to administrative functions, privileged operations, security-sensitive workflows, and access originating from external networks.
+
+Multi-factor authentication contributes to both security posture and regulatory compliance objectives.',
 embedding_vector: []
 }),
 
@@ -408,7 +711,15 @@ embedding_vector: []
 section_id: 'DOC006_SEC04',
 title: 'Audit Logging Standards',
 section_order: 4,
-content: '',
+content: '### Audit Logging Standards
+
+Audit logging provides accountability and traceability across laboratory operations.
+
+Significant business activities, administrative actions, authentication events, authorization decisions, configuration changes, and security-relevant events should generate audit records.
+
+Audit records should provide sufficient detail to support operational investigations, compliance reviews, incident response activities, and forensic analysis.
+
+The integrity and availability of audit information are critical because audit records often serve as the primary source of evidence during investigations and regulatory reviews.',
 embedding_vector: []
 }),
 
@@ -416,7 +727,15 @@ embedding_vector: []
 section_id: 'DOC006_SEC05',
 title: 'Data Retention Requirements',
 section_order: 5,
-content: '',
+content: '### Data Retention Requirements
+
+Laboratory systems process information that may be subject to regulatory, legal, contractual, and organizational retention obligations.
+
+Retention policies govern how long operational records, laboratory results, audit information, security records, and supporting documentation remain available for business and compliance purposes.
+
+Retention practices should balance regulatory obligations, operational requirements, storage considerations, and privacy expectations.
+
+Retention policies also influence archival processes, recovery procedures, and long-term information governance activities.',
 embedding_vector: []
 }),
 
@@ -424,7 +743,15 @@ embedding_vector: []
 section_id: 'DOC006_SEC06',
 title: 'Security Vulnerability Management',
 section_order: 6,
-content: '',
+content: '### Security Vulnerability Management
+
+Security vulnerabilities may originate from application code, third-party dependencies, infrastructure components, container images, configuration errors, or external integrations.
+
+Effective vulnerability management requires ongoing identification, assessment, prioritization, remediation, and verification activities.
+
+Security findings should be evaluated within the context of business impact, exploitability, operational exposure, and potential effects on laboratory operations.
+
+The vulnerability management process supports continuous improvement of the organization\'s security posture while reducing operational and compliance risks associated with known weaknesses.',
 embedding_vector: []
 }),
 
@@ -449,8 +776,14 @@ title:'Register Sample',
 work_item_type:'User Story',
 state:'Done',
 priority:'High',
-description:'',
-acceptance_criteria:'',
+description:'As a laboratory technician,
+I want to register a newly received sample within the Laboratory Information Management System,
+So that the sample can be tracked throughout the testing lifecycle and associated with the correct patient and test order information.',
+acceptance_criteria:'1. Users can register a sample using a unique sample identifier.
+2. Patient and specimen information must be captured during registration.
+3. Registered samples must be persisted in the system.
+4. The system must prevent duplicate sample registration using the same sample identifier.
+5. A successfully registered sample shall be available for downstream accessioning and testing workflows.',
 embedding_vector:[]
 }),
 
@@ -460,8 +793,14 @@ title:'Validate Sample Metadata',
 work_item_type:'User Story',
 state:'Done',
 priority:'High',
-description:'',
-acceptance_criteria:'',
+description:'As a laboratory technician,
+I want sample metadata to be validated during registration,
+So that incomplete, inconsistent, or invalid sample information does not enter laboratory workflows.',
+acceptance_criteria:'1. Sample type must be provided.
+2. Collection date and time must be provided.
+3. Patient identifier must be provided.
+4. Invalid sample types must be rejected.
+5. Validation errors must be displayed to the user with clear guidance.',
 embedding_vector:[]
 }),
 
@@ -471,8 +810,14 @@ title:'Assign Sample To Laboratory',
 work_item_type:'User Story',
 state:'Done',
 priority:'Medium',
-description:'',
-acceptance_criteria:'',
+description:'As a laboratory coordinator,
+I want registered samples to be assigned to the appropriate laboratory department,
+So that testing activities are routed to the correct processing team.',
+acceptance_criteria:'1. Users can assign a sample to a laboratory department.
+2. Assignment must be persisted in the system.
+3. The current laboratory assignment must be visible when viewing the sample.
+4. Samples assigned to one department may be reassigned when required.
+5. Assignment history must be retained for audit purposes.',
 embedding_vector:[]
 }),
 
@@ -482,8 +827,14 @@ title:'Handle Registration Exceptions',
 work_item_type:'User Story',
 state:'Done',
 priority:'Medium',
-description:'',
-acceptance_criteria:'',
+description:'As a laboratory technician,
+I want registration failures and validation exceptions to be handled consistently,
+So that users receive meaningful feedback and operational issues can be investigated.',
+acceptance_criteria:'1. Validation failures must return user-friendly error messages.
+2. Unexpected registration errors must be logged.
+3. Failed registrations must not create partial sample records.
+4. Error details must be available for operational troubleshooting.
+5. Registration workflows must remain available after exception handling.',
 embedding_vector:[]
 }),
 
@@ -493,8 +844,14 @@ title:'Manage Test Orders',
 work_item_type:'User Story',
 state:'Done',
 priority:'High',
-description:'',
-acceptance_criteria:'',
+description:'As a laboratory technician,
+I want to create and manage test orders associated with registered samples,
+So that requested laboratory testing can be tracked and executed accurately.',
+acceptance_criteria:'1. Users can create a test order for a registered sample.
+2. Multiple tests may be associated with a single test order.
+3. Test order status must be tracked throughout its lifecycle.
+4. Users can view test order details and associated samples.
+5. Changes to test orders must be persisted and auditable.',
 embedding_vector:[]
 }),
 
@@ -508,8 +865,14 @@ title:'Enter Test Results',
 work_item_type:'User Story',
 state:'Done',
 priority:'High',
-description:'',
-acceptance_criteria:'',
+description:'As a laboratory analyst,
+I want to enter laboratory test results into the system,
+So that completed testing outcomes can be recorded, reviewed, and made available for clinical reporting workflows.',
+acceptance_criteria:'1. Users can enter results for a completed laboratory test.
+2. Results must be associated with the correct sample and test order.
+3. Entered results must be persisted in the system.
+4. Users must be able to review previously entered results.
+5. Result entry activity must be auditable.',
 embedding_vector:[]
 }),
 
@@ -519,8 +882,14 @@ title:'Validate Test Results',
 work_item_type:'User Story',
 state:'Done',
 priority:'High',
-description:'',
-acceptance_criteria:'',
+description:'As a laboratory analyst,
+I want entered test results to be validated before approval,
+So that incomplete, inconsistent, or clinically invalid results do not proceed to reporting workflows.',
+acceptance_criteria:'1. Mandatory result values must be validated before approval.
+2. Results outside configured laboratory ranges must be flagged.
+3. Incomplete result records must be rejected.
+4. Validation failures must display meaningful error messages.
+5. Only validated results may proceed to approval workflows.',
 embedding_vector:[]
 }),
 
@@ -530,8 +899,14 @@ title:'Approve Test Results',
 work_item_type:'User Story',
 state:'Done',
 priority:'High',
-description:'',
-acceptance_criteria:'',
+description:'As an authorized laboratory supervisor,
+I want to review and approve validated test results,
+So that only verified laboratory findings are released to downstream reporting systems.',
+acceptance_criteria:'1. Only authorized users may approve test results.
+2. Results must pass validation before approval is permitted.
+3. Approved results must record approver identity and timestamp.
+4. Approved results must become available for release workflows.
+5. Approval actions must be captured in the audit trail.',
 embedding_vector:[]
 }),
 
@@ -541,8 +916,14 @@ title:'Release Approved Results',
 work_item_type:'User Story',
 state:'Done',
 priority:'High',
-description:'',
-acceptance_criteria:'',
+description:'As a laboratory supervisor,
+I want approved test results to be released to downstream consumers,
+So that clinicians and external systems can access finalized laboratory reports.',
+acceptance_criteria:'1. Only approved results may be released.
+2. Released results must generate a report artifact.
+3. Released reports must be transmitted to configured downstream systems.
+4. Stakeholders must be notified when results are released.
+5. Release activities must be recorded for audit and compliance purposes.',
 embedding_vector:[]
 }),
 
@@ -556,8 +937,14 @@ title:'Implement User Authentication',
 work_item_type:'User Story',
 state:'Done',
 priority:'High',
-description:'',
-acceptance_criteria:'',
+description:'As a laboratory user,
+I want to authenticate using my enterprise credentials,
+So that only authorized users can access laboratory workflows and patient-related information.',
+acceptance_criteria:'1. Users must authenticate using a valid username and password.
+2. Invalid credentials must prevent system access.
+3. Successful authentication must establish an authenticated user session.
+4. Authentication failures must return user-friendly error messages.
+5. Authentication events must be recorded for audit purposes.',
 embedding_vector:[]
 }),
 
@@ -567,8 +954,14 @@ title:'Implement Role-Based Access Control',
 work_item_type:'User Story',
 state:'Done',
 priority:'High',
-description:'',
-acceptance_criteria:'',
+description:'As a laboratory administrator,
+I want system functionality to be controlled through role-based permissions,
+So that users can only access actions and data appropriate to their responsibilities.',
+acceptance_criteria:'1. User roles must be associated with authenticated users.
+2. Protected operations must verify user permissions before execution.
+3. Unauthorized users must be prevented from accessing restricted functionality.
+4. Authorization failures must be logged for security auditing.
+5. Approval workflows must require appropriate supervisory permissions.',
 embedding_vector:[]
 }),
 
@@ -578,8 +971,14 @@ title:'Implement Multi-Factor Authentication',
 work_item_type:'User Story',
 state:'Done',
 priority:'Medium',
-description:'',
-acceptance_criteria:'',
+description:'As a laboratory user,
+I want to complete a secondary authentication challenge after credential verification,
+So that unauthorized access resulting from compromised credentials is reduced.',
+acceptance_criteria:'1. A multi-factor authentication challenge must be generated after successful username and password validation.
+2. Users must successfully complete the challenge before access is granted.
+3. Invalid challenge responses must prevent authentication.
+4. Expired challenges must be rejected.
+5. Successful and failed MFA events must be recorded for audit purposes.',
 embedding_vector:[]
 }),
 
@@ -589,8 +988,14 @@ title:'Implement Audit Logging',
 work_item_type:'User Story',
 state:'Done',
 priority:'Medium',
-description:'',
-acceptance_criteria:'',
+description:'As a compliance officer,
+I want critical business and security activities to be recorded in an audit log,
+So that laboratory operations remain traceable and compliant with regulatory requirements.',
+acceptance_criteria:'1. User authentication events must be recorded in the audit log.
+2. Result approval activities must be recorded in the audit log.
+3. Result release activities must be recorded in the audit log.
+4. Audit records must include user identity, event type, and timestamp.
+5. Audit information must be retrievable for compliance and investigation purposes.',
 embedding_vector:[]
 })
 
@@ -609,9 +1014,10 @@ bug_id:'BUG-201',
 title:'Duplicate Sample Registration Allowed',
 state:'Closed',
 priority:'High',
-description:'',
-root_cause:'',
-resolution:'',
+description:'Users reported that the same sample could be registered multiple times using an identical sample identifier.
+Duplicate registrations resulted in multiple laboratory workflows being created for the same physical specimen, causing confusion during testing and reporting activities.',
+root_cause:'Sample registration logic persisted new sample records without verifying whether the supplied sample identifier already existed within the system.',
+resolution:'Added duplicate sample identifier validation during registration and prevented persistence of records when an existing sample identifier is detected.',
 embedding_vector:[]
 }),
 
@@ -620,9 +1026,10 @@ bug_id:'BUG-202',
 title:'Invalid Sample Type Accepted',
 state:'Closed',
 priority:'High',
-description:'',
-root_cause:'',
-resolution:'',
+description:'The system accepted unsupported and invalid sample types during sample registration.
+Invalid sample types entered downstream laboratory workflows and caused operational processing errors.',
+root_cause:'Sample metadata validation did not verify submitted sample types against the approved laboratory sample type catalog.',
+resolution:'Implemented sample type validation using the approved laboratory sample type reference list and rejected unsupported values.',
 embedding_vector:[]
 }),
 
@@ -631,9 +1038,9 @@ bug_id:'BUG-203',
 title:'Sample Assigned To Wrong Department',
 state:'Closed',
 priority:'Medium',
-description:'',
-root_cause:'',
-resolution:'',
+description:'Samples were occasionally routed to incorrect laboratory departments during assignment, resulting in testing delays and manual intervention.',
+root_cause:'Laboratory assignment logic incorrectly mapped certain sample categories to destination departments due to configuration and routing rule defects.',
+resolution:'Corrected department routing rules and added validation checks to ensure assignments align with configured laboratory ownership rules.',
 embedding_vector:[]
 }),
 
@@ -642,9 +1049,10 @@ bug_id:'BUG-301',
 title:'Missing Result Validation Checks',
 state:'Closed',
 priority:'Critical',
-description:'',
-root_cause:'',
-resolution:'',
+description:'Users were able to progress test results through approval workflows despite mandatory validation checks not being completed.
+This created risk of releasing incomplete or clinically invalid results.',
+root_cause:'Validation workflow did not enforce required result completeness and range verification checks prior to approval eligibility.',
+resolution:'Implemented mandatory validation enforcement and blocked approval of results that fail validation requirements.',
 embedding_vector:[]
 }),
 
@@ -653,9 +1061,10 @@ bug_id:'BUG-302',
 title:'Unauthorized Result Approval',
 state:'Closed',
 priority:'Critical',
-description:'',
-root_cause:'',
-resolution:'',
+description:'Users without supervisory privileges were able to approve laboratory results under specific workflow conditions.
+This violated laboratory authorization controls and compliance requirements.',
+root_cause:'Approval workflow failed to consistently verify user permissions before executing approval operations.',
+resolution:'Added authorization checks to approval workflows and enforced role-based access verification before result approval.',
 embedding_vector:[]
 }),
 
@@ -664,9 +1073,10 @@ bug_id:'BUG-303',
 title:'Duplicate Report Distribution',
 state:'Closed',
 priority:'Medium',
-description:'',
-root_cause:'',
-resolution:'',
+description:'Released laboratory reports were occasionally distributed multiple times to downstream notification and integration channels.
+Duplicate notifications caused confusion among report recipients and support teams.',
+root_cause:'Result release processing lacked idempotency protections and duplicate notification events could be generated during retry scenarios.',
+resolution:'Implemented duplicate distribution detection and idempotent release processing controls for report publication workflows.',
 embedding_vector:[]
 }),
 
@@ -675,9 +1085,10 @@ bug_id:'BUG-401',
 title:'MFA Challenge Not Enforced',
 state:'Closed',
 priority:'Critical',
-description:'',
-root_cause:'',
-resolution:'',
+description:'Users could obtain authenticated access without successfully completing the required multi-factor authentication challenge.
+This represented a significant security control failure.',
+root_cause:'Authentication workflow issued user sessions before verifying successful completion of the MFA challenge process.',
+resolution:'Updated authentication workflows to require successful MFA challenge verification before session establishment and token issuance.',
 embedding_vector:[]
 }),
 
@@ -686,9 +1097,10 @@ bug_id:'BUG-402',
 title:'Audit Records Missing Approval Events',
 state:'Closed',
 priority:'High',
-description:'',
-root_cause:'',
-resolution:'',
+description:'Certain result approval activities were not recorded in the enterprise audit log.
+Missing audit records reduced operational traceability and created compliance reporting gaps.',
+root_cause:'Approval workflow execution path bypassed audit event generation under specific approval scenarios.',
+resolution:'Added mandatory audit event generation for all approval operations and introduced validation checks to verify audit record creation.',
 embedding_vector:[]
 })
 
@@ -730,67 +1142,46 @@ url:'https://dev.azure.com/lims/iterations/iter-003'
 
 RETURN iter1, iter2, iter3;
 
-MATCH
+UNWIND [
 
-(iter1:Iteration {iteration_id:'ITER-001'}),
-(iter2:Iteration {iteration_id:'ITER-002'}),
-(iter3:Iteration {iteration_id:'ITER-003'}),
+['ITER-001','WI-101'],
+['ITER-001','WI-102'],
+['ITER-001','WI-103'],
+['ITER-001','WI-104'],
+['ITER-001','WI-105'],
 
-(wi101:WorkItem {work_item_id:'WI-101'}),
-(wi102:WorkItem {work_item_id:'WI-102'}),
-(wi103:WorkItem {work_item_id:'WI-103'}),
-(wi104:WorkItem {work_item_id:'WI-104'}),
-(wi105:WorkItem {work_item_id:'WI-105'}),
+['ITER-002','WI-106'],
+['ITER-002','WI-107'],
+['ITER-002','WI-108'],
+['ITER-002','WI-109'],
 
-(wi106:WorkItem {work_item_id:'WI-106'}),
-(wi107:WorkItem {work_item_id:'WI-107'}),
-(wi108:WorkItem {work_item_id:'WI-108'}),
-(wi109:WorkItem {work_item_id:'WI-109'}),
+['ITER-003','WI-110'],
+['ITER-003','WI-111'],
+['ITER-003','WI-112'],
+['ITER-003','WI-113'],
 
-(wi110:WorkItem {work_item_id:'WI-110'}),
-(wi111:WorkItem {work_item_id:'WI-111'}),
-(wi112:WorkItem {work_item_id:'WI-112'}),
-(wi113:WorkItem {work_item_id:'WI-113'}),
+['ITER-001','BUG-201'],
+['ITER-001','BUG-202'],
+['ITER-001','BUG-203'],
 
-(bug201:Bug {bug_id:'BUG-201'}),
-(bug202:Bug {bug_id:'BUG-202'}),
-(bug203:Bug {bug_id:'BUG-203'}),
+['ITER-002','BUG-301'],
+['ITER-002','BUG-302'],
+['ITER-002','BUG-303'],
 
-(bug301:Bug {bug_id:'BUG-301'}),
-(bug302:Bug {bug_id:'BUG-302'}),
-(bug303:Bug {bug_id:'BUG-303'}),
+['ITER-003','BUG-401'],
+['ITER-003','BUG-402']
 
-(bug401:Bug {bug_id:'BUG-401'}),
-(bug402:Bug {bug_id:'BUG-402'})
+] AS row
 
-CREATE
+MATCH (iter:Iteration {iteration_id: row[0]})
 
-(iter1)-[:CONTAINS]->(wi101),
-(iter1)-[:CONTAINS]->(wi102),
-(iter1)-[:CONTAINS]->(wi103),
-(iter1)-[:CONTAINS]->(wi104),
-(iter1)-[:CONTAINS]->(wi105),
+MATCH (item)
+WHERE
+    (item:WorkItem AND item.work_item_id = row[1])
+    OR
+    (item:Bug AND item.bug_id = row[1])
 
-(iter2)-[:CONTAINS]->(wi106),
-(iter2)-[:CONTAINS]->(wi107),
-(iter2)-[:CONTAINS]->(wi108),
-(iter2)-[:CONTAINS]->(wi109),
-
-(iter3)-[:CONTAINS]->(wi110),
-(iter3)-[:CONTAINS]->(wi111),
-(iter3)-[:CONTAINS]->(wi112),
-(iter3)-[:CONTAINS]->(wi113),
-
-(iter1)-[:CONTAINS]->(bug201),
-(iter1)-[:CONTAINS]->(bug202),
-(iter1)-[:CONTAINS]->(bug203),
-
-(iter2)-[:CONTAINS]->(bug301),
-(iter2)-[:CONTAINS]->(bug302),
-(iter2)-[:CONTAINS]->(bug303),
-
-(iter3)-[:CONTAINS]->(bug401),
-(iter3)-[:CONTAINS]->(bug402)
+MERGE (iter)-[:CONTAINS]->(item)
 
 RETURN count(*) AS relationships_created;
 
@@ -800,130 +1191,94 @@ RETURN count(*) AS relationships_created;
 // ============================================================================
 
 
-MATCH
+UNWIND [
 
-(wi101:WorkItem {work_item_id:'WI-101'}),
-(wi102:WorkItem {work_item_id:'WI-102'}),
-(wi103:WorkItem {work_item_id:'WI-103'}),
-(wi104:WorkItem {work_item_id:'WI-104'}),
-(wi105:WorkItem {work_item_id:'WI-105'}),
-(wi106:WorkItem {work_item_id:'WI-106'}),
-(wi107:WorkItem {work_item_id:'WI-107'}),
-(wi108:WorkItem {work_item_id:'WI-108'}),
-(wi109:WorkItem {work_item_id:'WI-109'}),
-(wi110:WorkItem {work_item_id:'WI-110'}),
-(wi111:WorkItem {work_item_id:'WI-111'}),
-(wi112:WorkItem {work_item_id:'WI-112'}),
-(wi113:WorkItem {work_item_id:'WI-113'}),
+['WI-101','DOC001_SEC01',0.94],
+['WI-101','DOC003_SEC01',0.82],
 
-(bug201:Bug {bug_id:'BUG-201'}),
-(bug202:Bug {bug_id:'BUG-202'}),
-(bug203:Bug {bug_id:'BUG-203'}),
-(bug301:Bug {bug_id:'BUG-301'}),
-(bug302:Bug {bug_id:'BUG-302'}),
-(bug303:Bug {bug_id:'BUG-303'}),
-(bug401:Bug {bug_id:'BUG-401'}),
-(bug402:Bug {bug_id:'BUG-402'}),
+['WI-102','DOC003_SEC02',0.93],
+['WI-102','DOC001_SEC02',0.85],
 
-(sec001:DocumentSection {section_id:'DOC001_SEC01'}),
-(sec002:DocumentSection {section_id:'DOC001_SEC02'}),
-(sec003:DocumentSection {section_id:'DOC001_SEC03'}),
-(sec004:DocumentSection {section_id:'DOC001_SEC04'}),
-(sec005:DocumentSection {section_id:'DOC001_SEC05'}),
-(sec006:DocumentSection {section_id:'DOC001_SEC06'}),
-(sec007:DocumentSection {section_id:'DOC001_SEC07'}),
-(sec008:DocumentSection {section_id:'DOC001_SEC08'}),
-(sec009:DocumentSection {section_id:'DOC001_SEC09'}),
-(sec010:DocumentSection {section_id:'DOC001_SEC10'}),
+['WI-103','DOC003_SEC03',0.92],
 
-(sec014:DocumentSection {section_id:'DOC002_SEC04'}),
+['WI-104','DOC003_SEC04',0.91],
 
-(sec019:DocumentSection {section_id:'DOC003_SEC01'}),
-(sec020:DocumentSection {section_id:'DOC003_SEC02'}),
-(sec021:DocumentSection {section_id:'DOC003_SEC03'}),
-(sec022:DocumentSection {section_id:'DOC003_SEC04'}),
+['WI-105','DOC001_SEC03',0.89],
 
-(sec023:DocumentSection {section_id:'DOC004_SEC01'}),
-(sec024:DocumentSection {section_id:'DOC004_SEC02'}),
-(sec025:DocumentSection {section_id:'DOC004_SEC03'}),
-(sec026:DocumentSection {section_id:'DOC004_SEC04'}),
+['WI-106','DOC004_SEC01',0.94],
+['WI-106','DOC001_SEC04',0.83],
 
-(sec032:DocumentSection {section_id:'DOC006_SEC01'}),
-(sec033:DocumentSection {section_id:'DOC006_SEC02'}),
-(sec034:DocumentSection {section_id:'DOC006_SEC03'}),
-(sec035:DocumentSection {section_id:'DOC006_SEC04'})
+['WI-107','DOC004_SEC02',0.94],
+['WI-107','DOC001_SEC05',0.88],
 
-CREATE
+['WI-108','DOC004_SEC03',0.95],
+['WI-108','DOC001_SEC06',0.84],
+['WI-108','DOC006_SEC02',0.73],
 
-// ============================================================================
-// WORK ITEMS
-// ============================================================================
+['WI-109','DOC004_SEC04',0.95],
+['WI-109','DOC001_SEC07',0.86],
 
-(wi101)-[:REFERENCES {similarity_score:0.0}]->(sec001),
-(wi101)-[:REFERENCES {similarity_score:0.0}]->(sec019),
+['WI-110','DOC001_SEC08',0.94],
+['WI-110','DOC006_SEC01',0.88],
+['WI-110','DOC002_SEC04',0.79],
 
-(wi102)-[:REFERENCES {similarity_score:0.0}]->(sec020),
-(wi102)-[:REFERENCES {similarity_score:0.0}]->(sec002),
+['WI-111','DOC001_SEC09',0.94],
+['WI-111','DOC006_SEC02',0.89],
+['WI-111','DOC002_SEC04',0.82],
 
-(wi103)-[:REFERENCES {similarity_score:0.0}]->(sec021),
+['WI-112','DOC006_SEC03',0.95],
+['WI-112','DOC001_SEC08',0.76],
 
-(wi104)-[:REFERENCES {similarity_score:0.0}]->(sec022),
+['WI-113','DOC006_SEC04',0.95],
+['WI-113','DOC001_SEC10',0.87]
 
-(wi105)-[:REFERENCES {similarity_score:0.0}]->(sec003),
+] AS row
 
-(wi106)-[:REFERENCES {similarity_score:0.0}]->(sec023),
-(wi106)-[:REFERENCES {similarity_score:0.0}]->(sec004),
+MATCH (wi:WorkItem {work_item_id: row[0]})
+MATCH (sec:DocumentSection {section_id: row[1]})
 
-(wi107)-[:REFERENCES {similarity_score:0.0}]->(sec024),
-(wi107)-[:REFERENCES {similarity_score:0.0}]->(sec005),
+MERGE (wi)-[r:REFERENCES]->(sec)
 
-(wi108)-[:REFERENCES {similarity_score:0.0}]->(sec025),
-(wi108)-[:REFERENCES {similarity_score:0.0}]->(sec006),
-(wi108)-[:REFERENCES {similarity_score:0.0}]->(sec033),
+SET r.similarity_score = row[2]
 
-(wi109)-[:REFERENCES {similarity_score:0.0}]->(sec026),
-(wi109)-[:REFERENCES {similarity_score:0.0}]->(sec007),
-
-(wi110)-[:REFERENCES {similarity_score:0.0}]->(sec008),
-(wi110)-[:REFERENCES {similarity_score:0.0}]->(sec032),
-(wi110)-[:REFERENCES {similarity_score:0.0}]->(sec014),
-
-(wi111)-[:REFERENCES {similarity_score:0.0}]->(sec009),
-(wi111)-[:REFERENCES {similarity_score:0.0}]->(sec033),
-(wi111)-[:REFERENCES {similarity_score:0.0}]->(sec014),
-
-(wi112)-[:REFERENCES {similarity_score:0.0}]->(sec034),
-(wi112)-[:REFERENCES {similarity_score:0.0}]->(sec008),
-
-(wi113)-[:REFERENCES {similarity_score:0.0}]->(sec035),
-(wi113)-[:REFERENCES {similarity_score:0.0}]->(sec010),
+RETURN count(*) AS work_item_refs_created;
 
 // ============================================================================
 // BUGS
 // ============================================================================
 
-(bug201)-[:REFERENCES {similarity_score:0.0}]->(sec001),
-(bug201)-[:REFERENCES {similarity_score:0.0}]->(sec020),
+UNWIND [
 
-(bug202)-[:REFERENCES {similarity_score:0.0}]->(sec020),
+['BUG-201','DOC001_SEC01',0.91],
+['BUG-201','DOC003_SEC02',0.84],
 
-(bug203)-[:REFERENCES {similarity_score:0.0}]->(sec021),
+['BUG-202','DOC003_SEC02',0.94],
 
-(bug301)-[:REFERENCES {similarity_score:0.0}]->(sec024),
-(bug301)-[:REFERENCES {similarity_score:0.0}]->(sec005),
+['BUG-203','DOC003_SEC03',0.93],
 
-(bug302)-[:REFERENCES {similarity_score:0.0}]->(sec025),
-(bug302)-[:REFERENCES {similarity_score:0.0}]->(sec033),
+['BUG-301','DOC004_SEC02',0.94],
+['BUG-301','DOC001_SEC05',0.87],
 
-(bug303)-[:REFERENCES {similarity_score:0.0}]->(sec026),
+['BUG-302','DOC004_SEC03',0.95],
+['BUG-302','DOC006_SEC02',0.83],
 
-(bug401)-[:REFERENCES {similarity_score:0.0}]->(sec034),
+['BUG-303','DOC004_SEC04',0.94],
 
-(bug402)-[:REFERENCES {similarity_score:0.0}]->(sec035),
-(bug402)-[:REFERENCES {similarity_score:0.0}]->(sec010)
+['BUG-401','DOC006_SEC03',0.95],
 
-RETURN 'REFERENCES relationships created';
+['BUG-402','DOC006_SEC04',0.95],
+['BUG-402','DOC001_SEC10',0.89]
 
+] AS row
+
+MATCH (bug:Bug {bug_id: row[0]})
+MATCH (sec:DocumentSection {section_id: row[1]})
+
+MERGE (bug)-[r:REFERENCES]->(sec)
+
+SET r.similarity_score = row[2]
+
+RETURN count(*) AS bug_refs_created;
 
 
 // ============================================================================
@@ -1074,157 +1429,88 @@ CREATE
 
 RETURN count(*);
 
-//
+// ============================================================================
 // Folders to Files
+// ============================================================================
 
 
-MATCH
+UNWIND [
 
-(folder003:Folder {folder_id:'folder-003'}),
-(folder004:Folder {folder_id:'folder-004'}),
-(folder005:Folder {folder_id:'folder-005'}),
-(folder006:Folder {folder_id:'folder-006'}),
-(folder007:Folder {folder_id:'folder-007'}),
-(folder008:Folder {folder_id:'folder-008'}),
+['folder-003','file-001'],
+['folder-003','file-002'],
+['folder-003','file-003'],
+['folder-003','file-004'],
 
-(file001:File {file_id:'file-001'}),
-(file002:File {file_id:'file-002'}),
-(file003:File {file_id:'file-003'}),
-(file004:File {file_id:'file-004'}),
+['folder-004','file-005'],
+['folder-004','file-006'],
+['folder-004','file-007'],
+['folder-004','file-008'],
+['folder-004','file-009'],
 
-(file005:File {file_id:'file-005'}),
-(file006:File {file_id:'file-006'}),
-(file007:File {file_id:'file-007'}),
-(file008:File {file_id:'file-008'}),
-(file009:File {file_id:'file-009'}),
+['folder-005','file-010'],
+['folder-005','file-011'],
+['folder-005','file-012'],
 
-(file010:File {file_id:'file-010'}),
-(file011:File {file_id:'file-011'}),
-(file012:File {file_id:'file-012'}),
+['folder-006','file-013'],
+['folder-006','file-014'],
 
-(file013:File {file_id:'file-013'}),
-(file014:File {file_id:'file-014'}),
+['folder-007','file-015'],
+['folder-007','file-016'],
+['folder-007','file-017'],
+['folder-007','file-018'],
+['folder-007','file-019'],
 
-(file015:File {file_id:'file-015'}),
-(file016:File {file_id:'file-016'}),
-(file017:File {file_id:'file-017'}),
-(file018:File {file_id:'file-018'}),
-(file019:File {file_id:'file-019'}),
+['folder-008','file-020']
 
-(file020:File {file_id:'file-020'})
+] AS row
 
-CREATE
+MATCH (folder:Folder {folder_id: row[0]})
+MATCH (file:File {file_id: row[1]})
 
-// Controllers
-(folder003)-[:CONTAINS]->(file001),
-(folder003)-[:CONTAINS]->(file002),
-(folder003)-[:CONTAINS]->(file003),
-(folder003)-[:CONTAINS]->(file004),
+MERGE (folder)-[:CONTAINS]->(file)
 
-// Services
-(folder004)-[:CONTAINS]->(file005),
-(folder004)-[:CONTAINS]->(file006),
-(folder004)-[:CONTAINS]->(file007),
-(folder004)-[:CONTAINS]->(file008),
-(folder004)-[:CONTAINS]->(file009),
+RETURN count(*) AS relationships_created;
 
-// Security
-(folder005)-[:CONTAINS]->(file010),
-(folder005)-[:CONTAINS]->(file011),
-(folder005)-[:CONTAINS]->(file012),
+UNWIND [
 
-// Integrations
-(folder006)-[:CONTAINS]->(file013),
-(folder006)-[:CONTAINS]->(file014),
+['file-001','class-001'],
+['file-002','class-002'],
+['file-003','class-003'],
+['file-004','class-004'],
 
-// Persistence
-(folder007)-[:CONTAINS]->(file015),
-(folder007)-[:CONTAINS]->(file016),
-(folder007)-[:CONTAINS]->(file017),
-(folder007)-[:CONTAINS]->(file018),
-(folder007)-[:CONTAINS]->(file019),
+['file-005','class-005'],
+['file-006','class-006'],
+['file-007','class-007'],
+['file-008','class-008'],
+['file-009','class-009'],
 
-// Notifications
-(folder008)-[:CONTAINS]->(file020)
+['file-010','class-010'],
+['file-011','class-011'],
+['file-012','class-012'],
 
-RETURN count(*);
+['file-013','class-013'],
+['file-014','class-014'],
 
+['file-015','class-015'],
+['file-016','class-016'],
+['file-017','class-017'],
+['file-018','class-018'],
+['file-019','class-019'],
 
+['file-020','class-020']
 
-MATCH
+] AS row
 
-(file001:File {file_id:'file-001'}),
-(file002:File {file_id:'file-002'}),
-(file003:File {file_id:'file-003'}),
-(file004:File {file_id:'file-004'}),
-(file005:File {file_id:'file-005'}),
-(file006:File {file_id:'file-006'}),
-(file007:File {file_id:'file-007'}),
-(file008:File {file_id:'file-008'}),
-(file009:File {file_id:'file-009'}),
-(file010:File {file_id:'file-010'}),
-(file011:File {file_id:'file-011'}),
-(file012:File {file_id:'file-012'}),
-(file013:File {file_id:'file-013'}),
-(file014:File {file_id:'file-014'}),
-(file015:File {file_id:'file-015'}),
-(file016:File {file_id:'file-016'}),
-(file017:File {file_id:'file-017'}),
-(file018:File {file_id:'file-018'}),
-(file019:File {file_id:'file-019'}),
-(file020:File {file_id:'file-020'}),
+MATCH (file:File {file_id: row[0]})
+MATCH (class:Class {class_id: row[1]})
 
-(class001:Class {class_id:'class-001'}),
-(class002:Class {class_id:'class-002'}),
-(class003:Class {class_id:'class-003'}),
-(class004:Class {class_id:'class-004'}),
-(class005:Class {class_id:'class-005'}),
-(class006:Class {class_id:'class-006'}),
-(class007:Class {class_id:'class-007'}),
-(class008:Class {class_id:'class-008'}),
-(class009:Class {class_id:'class-009'}),
-(class010:Class {class_id:'class-010'}),
-(class011:Class {class_id:'class-011'}),
-(class012:Class {class_id:'class-012'}),
-(class013:Class {class_id:'class-013'}),
-(class014:Class {class_id:'class-014'}),
-(class015:Class {class_id:'class-015'}),
-(class016:Class {class_id:'class-016'}),
-(class017:Class {class_id:'class-017'}),
-(class018:Class {class_id:'class-018'}),
-(class019:Class {class_id:'class-019'}),
-(class020:Class {class_id:'class-020'})
+MERGE (file)-[:CONTAINS]->(class)
 
-CREATE
+RETURN count(*) AS relationships_created;
 
-(file001)-[:CONTAINS]->(class001),
-(file002)-[:CONTAINS]->(class002),
-(file003)-[:CONTAINS]->(class003),
-(file004)-[:CONTAINS]->(class004),
-
-(file005)-[:CONTAINS]->(class005),
-(file006)-[:CONTAINS]->(class006),
-(file007)-[:CONTAINS]->(class007),
-(file008)-[:CONTAINS]->(class008),
-(file009)-[:CONTAINS]->(class009),
-
-(file010)-[:CONTAINS]->(class010),
-(file011)-[:CONTAINS]->(class011),
-(file012)-[:CONTAINS]->(class012),
-
-(file013)-[:CONTAINS]->(class013),
-(file014)-[:CONTAINS]->(class014),
-
-(file015)-[:CONTAINS]->(class015),
-(file016)-[:CONTAINS]->(class016),
-(file017)-[:CONTAINS]->(class017),
-(file018)-[:CONTAINS]->(class018),
-(file019)-[:CONTAINS]->(class019),
-
-(file020)-[:CONTAINS]->(class020)
-
-RETURN count(*);
-
+// ============================================================================
+// Methods
+// ============================================================================
 
 CREATE
 
@@ -1331,238 +1617,156 @@ CREATE
 
 RETURN count(*);
 
+UNWIND [
 
-MATCH
+['class-001','method-001'],
+['class-001','method-002'],
+['class-001','method-003'],
 
-(class001:Class {class_id:'class-001'}),
-(class002:Class {class_id:'class-002'}),
-(class003:Class {class_id:'class-003'}),
-(class004:Class {class_id:'class-004'}),
-(class005:Class {class_id:'class-005'}),
-(class006:Class {class_id:'class-006'}),
-(class007:Class {class_id:'class-007'}),
-(class009:Class {class_id:'class-009'}),
-(class010:Class {class_id:'class-010'}),
-(class011:Class {class_id:'class-011'}),
-(class012:Class {class_id:'class-012'}),
-(class013:Class {class_id:'class-013'}),
-(class014:Class {class_id:'class-014'}),
-(class015:Class {class_id:'class-015'}),
-(class016:Class {class_id:'class-016'}),
-(class019:Class {class_id:'class-019'}),
-(class020:Class {class_id:'class-020'}),
+['class-002','method-004'],
+['class-002','method-005'],
+['class-002','method-006'],
+['class-002','method-007'],
 
-(method001:Method {method_id:'method-001'}),
-(method002:Method {method_id:'method-002'}),
-(method003:Method {method_id:'method-003'}),
-(method004:Method {method_id:'method-004'}),
-(method005:Method {method_id:'method-005'}),
-(method006:Method {method_id:'method-006'}),
-(method007:Method {method_id:'method-007'}),
-(method008:Method {method_id:'method-008'}),
-(method009:Method {method_id:'method-009'}),
-(method010:Method {method_id:'method-010'}),
-(method011:Method {method_id:'method-011'}),
-(method012:Method {method_id:'method-012'}),
-(method013:Method {method_id:'method-013'}),
-(method014:Method {method_id:'method-014'}),
-(method015:Method {method_id:'method-015'}),
-(method016:Method {method_id:'method-016'}),
-(method017:Method {method_id:'method-017'}),
-(method018:Method {method_id:'method-018'}),
-(method019:Method {method_id:'method-019'}),
-(method020:Method {method_id:'method-020'}),
-(method021:Method {method_id:'method-021'}),
-(method022:Method {method_id:'method-022'}),
-(method023:Method {method_id:'method-023'}),
-(method024:Method {method_id:'method-024'}),
-(method025:Method {method_id:'method-025'}),
-(method026:Method {method_id:'method-026'}),
-(method027:Method {method_id:'method-027'}),
-(method028:Method {method_id:'method-028'}),
-(method029:Method {method_id:'method-029'}),
-(method030:Method {method_id:'method-030'}),
-(method031:Method {method_id:'method-031'}),
-(method032:Method {method_id:'method-032'}),
-(method033:Method {method_id:'method-033'}),
-(method034:Method {method_id:'method-034'}),
-(method035:Method {method_id:'method-035'}),
-(method036:Method {method_id:'method-036'}),
-(method037:Method {method_id:'method-037'}),
-(method038:Method {method_id:'method-038'}),
-(method039:Method {method_id:'method-039'}),
-(method040:Method {method_id:'method-040'}),
-(method041:Method {method_id:'method-041'})
+['class-003','method-008'],
+['class-003','method-009'],
+['class-003','method-010'],
 
-CREATE
+['class-004','method-011'],
+['class-004','method-012'],
 
-(class001)-[:CONTAINS]->(method001),
-(class001)-[:CONTAINS]->(method002),
-(class001)-[:CONTAINS]->(method003),
+['class-005','method-013'],
+['class-005','method-014'],
+['class-005','method-015'],
+['class-005','method-016'],
 
-(class002)-[:CONTAINS]->(method004),
-(class002)-[:CONTAINS]->(method005),
-(class002)-[:CONTAINS]->(method006),
-(class002)-[:CONTAINS]->(method007),
+['class-006','method-017'],
+['class-006','method-018'],
+['class-006','method-019'],
 
-(class003)-[:CONTAINS]->(method008),
-(class003)-[:CONTAINS]->(method009),
-(class003)-[:CONTAINS]->(method010),
+['class-007','method-020'],
+['class-007','method-021'],
+['class-007','method-022'],
+['class-007','method-023'],
 
-(class004)-[:CONTAINS]->(method011),
-(class004)-[:CONTAINS]->(method012),
+['class-010','method-024'],
+['class-010','method-025'],
+['class-010','method-026'],
 
-(class005)-[:CONTAINS]->(method013),
-(class005)-[:CONTAINS]->(method014),
-(class005)-[:CONTAINS]->(method015),
-(class005)-[:CONTAINS]->(method016),
+['class-011','method-027'],
+['class-011','method-028'],
 
-(class006)-[:CONTAINS]->(method017),
-(class006)-[:CONTAINS]->(method018),
-(class006)-[:CONTAINS]->(method019),
+['class-012','method-029'],
+['class-012','method-030'],
 
-(class007)-[:CONTAINS]->(method020),
-(class007)-[:CONTAINS]->(method021),
-(class007)-[:CONTAINS]->(method022),
-(class007)-[:CONTAINS]->(method023),
+['class-009','method-031'],
+['class-009','method-032'],
 
-(class010)-[:CONTAINS]->(method024),
-(class010)-[:CONTAINS]->(method025),
-(class010)-[:CONTAINS]->(method026),
+['class-020','method-033'],
+['class-020','method-034'],
 
-(class011)-[:CONTAINS]->(method027),
-(class011)-[:CONTAINS]->(method028),
+['class-015','method-035'],
+['class-015','method-036'],
 
-(class012)-[:CONTAINS]->(method029),
-(class012)-[:CONTAINS]->(method030),
+['class-016','method-037'],
+['class-016','method-038'],
 
-(class009)-[:CONTAINS]->(method031),
-(class009)-[:CONTAINS]->(method032),
+['class-019','method-039'],
 
-(class020)-[:CONTAINS]->(method033),
-(class020)-[:CONTAINS]->(method034),
+['class-013','method-040'],
 
-(class015)-[:CONTAINS]->(method035),
-(class015)-[:CONTAINS]->(method036),
+['class-014','method-041']
 
-(class016)-[:CONTAINS]->(method037),
-(class016)-[:CONTAINS]->(method038),
+] AS row
 
-(class019)-[:CONTAINS]->(method039),
+MATCH (c:Class {class_id: row[0]})
+MATCH (m:Method {method_id: row[1]})
 
-(class013)-[:CONTAINS]->(method040),
+MERGE (c)-[:CONTAINS]->(m)
 
-(class014)-[:CONTAINS]->(method041)
-
-RETURN count(*);
+RETURN count(*) AS relationships_created;
 
 
-MATCH
+UNWIND [
 
-(m001:Method {method_id:'method-001'}),
-(m003:Method {method_id:'method-003'}),
-(m004:Method {method_id:'method-004'}),
-(m005:Method {method_id:'method-005'}),
-(m006:Method {method_id:'method-006'}),
-(m007:Method {method_id:'method-007'}),
+/* Sample Registration */
 
-(m013:Method {method_id:'method-013'}),
-(m014:Method {method_id:'method-014'}),
-(m015:Method {method_id:'method-015'}),
-(m016:Method {method_id:'method-016'}),
+['method-001','method-013'],
+['method-013','method-014'],
+['method-013','method-035'],
+['method-013','method-031'],
 
-(m017:Method {method_id:'method-017'}),
+['method-003','method-015'],
 
-(m020:Method {method_id:'method-020'}),
-(m021:Method {method_id:'method-021'}),
-(m022:Method {method_id:'method-022'}),
-(m023:Method {method_id:'method-023'}),
+['method-015','method-035'],
 
-(m024:Method {method_id:'method-024'}),
-(m025:Method {method_id:'method-025'}),
-(m027:Method {method_id:'method-027'}),
-(m029:Method {method_id:'method-029'}),
-(m030:Method {method_id:'method-030'}),
+['method-016','method-031'],
 
-(m031:Method {method_id:'method-031'}),
-(m033:Method {method_id:'method-033'}),
-(m034:Method {method_id:'method-034'}),
+/* Test Orders */
 
-(m035:Method {method_id:'method-035'}),
-(m037:Method {method_id:'method-037'}),
-(m039:Method {method_id:'method-039'}),
+['method-017','method-035'],
 
-(m040:Method {method_id:'method-040'}),
-(m041:Method {method_id:'method-041'})
+/* Result Processing */
 
-CREATE
+['method-004','method-020'],
 
-// Sample Registration Flow
+['method-020','method-037'],
 
-(m001)-[:CALLS]->(m013),
-(m013)-[:CALLS]->(m014),
-(m013)-[:CALLS]->(m035),
-(m013)-[:CALLS]->(m031),
+['method-005','method-021'],
 
-(m003)-[:CALLS]->(m015),
+['method-021','method-031'],
 
-(m015)-[:CALLS]->(m035),
+['method-006','method-022'],
 
-(m016)-[:CALLS]->(m031),
+['method-022','method-027'],
+['method-022','method-031'],
 
-// Test Orders
+['method-007','method-023'],
 
-(m017)-[:CALLS]->(m035),
+['method-023','method-034'],
+['method-023','method-040'],
 
-// Result Processing
+/* Security */
 
-(m004)-[:CALLS]->(m020),
+['method-024','method-029'],
+['method-024','method-030'],
+['method-024','method-025'],
 
-(m020)-[:CALLS]->(m037),
+/* Auditing */
 
-(m005)-[:CALLS]->(m021),
+['method-031','method-039'],
 
-(m021)-[:CALLS]->(m031),
+/* Integration */
 
-(m006)-[:CALLS]->(m022),
+['method-040','method-033'],
 
-(m022)-[:CALLS]->(m027),
-(m022)-[:CALLS]->(m031),
+['method-041','method-020']
 
-(m007)-[:CALLS]->(m023),
+] AS row
 
-(m023)-[:CALLS]->(m034),
-(m023)-[:CALLS]->(m040),
+MATCH (caller:Method {method_id: row[0]})
+MATCH (callee:Method {method_id: row[1]})
 
-// Security
+MERGE (caller)-[:CALLS]->(callee)
 
-(m024)-[:CALLS]->(m029),
-(m024)-[:CALLS]->(m030),
-(m024)-[:CALLS]->(m025),
-
-// Auditing
-
-(m031)-[:CALLS]->(m039),
-
-// Integration
-
-(m040)-[:CALLS]->(m033),
-
-(m041)-[:CALLS]->(m020)
-
-RETURN count(*);
+RETURN count(*) AS relationships_created;
 
 // ============================================================================
 // Identifying Flows automatically
 // ============================================================================
 
 MATCH (start:Method)
-WHERE NOT ()-[:CALLS]->(start)
+WHERE NOT EXISTS {
+    MATCH (:Method)-[:CALLS]->(start)
+}
 
-MATCH p=(start)-[:CALLS*]->(end:Method)
-WHERE NOT (end)-[:CALLS]->()
+MATCH p = (start)-[:CALLS*]->(end:Method)
 
-WITH nodes(p) AS methods
+WHERE NOT EXISTS {
+    MATCH (end)-[:CALLS]->(:Method)
+}
+
+WITH p, nodes(p) AS methods
 
 WITH
     methods,
@@ -1691,55 +1895,37 @@ CREATE
     database_name:'LIMSDB'
 });
 
-MATCH
+UNWIND [
 
-(m013:Method {method_id:'method-013'}),
-(m015:Method {method_id:'method-015'}),
-(m017:Method {method_id:'method-017'}),
-(m020:Method {method_id:'method-020'}),
-(m021:Method {method_id:'method-021'}),
-(m022:Method {method_id:'method-022'}),
-(m023:Method {method_id:'method-023'}),
+['method-013','table-001'],
+['method-015','table-001'],
 
-(m024:Method {method_id:'method-024'}),
-(m027:Method {method_id:'method-027'}),
+['method-017','table-002'],
 
-(m031:Method {method_id:'method-031'}),
+['method-020','table-003'],
+['method-021','table-003'],
+['method-022','table-003'],
+['method-023','table-003'],
 
-(m033:Method {method_id:'method-033'}),
-(m034:Method {method_id:'method-034'}),
+['method-024','table-004'],
+['method-024','table-006'],
 
-(t001:DbTable {table_id:'table-001'}),
-(t002:DbTable {table_id:'table-002'}),
-(t003:DbTable {table_id:'table-003'}),
-(t004:DbTable {table_id:'table-004'}),
-(t005:DbTable {table_id:'table-005'}),
-(t006:DbTable {table_id:'table-006'}),
-(t007:DbTable {table_id:'table-007'}),
-(t008:DbTable {table_id:'table-008'})
+['method-027','table-005'],
+['method-027','table-006'],
 
-CREATE
+['method-031','table-007'],
 
-(m013)-[:ACCESSES]->(t001),
-(m015)-[:ACCESSES]->(t001),
+['method-033','table-008'],
+['method-034','table-008']
 
-(m017)-[:ACCESSES]->(t002),
+] AS row
 
-(m020)-[:ACCESSES]->(t003),
-(m021)-[:ACCESSES]->(t003),
-(m022)-[:ACCESSES]->(t003),
-(m023)-[:ACCESSES]->(t003),
+MATCH (m:Method {method_id: row[0]})
+MATCH (t:DbTable {table_id: row[1]})
 
-(m024)-[:ACCESSES]->(t004),
-(m024)-[:ACCESSES]->(t006),
+MERGE (m)-[:ACCESSES]->(t)
 
-(m027)-[:ACCESSES]->(t005),
-(m027)-[:ACCESSES]->(t006),
-
-(m031)-[:ACCESSES]->(t007),
-
-(m033)-[:ACCESSES]->(t008),
-(m034)-[:ACCESSES]->(t008);
+RETURN count(*) AS relationships_created;
 
 
 // ============================================================================
@@ -1887,62 +2073,38 @@ CREATE
     language:'C#'
 });
 
-MATCH
-(f:File {file_id:'file-021'}),
-(t:UnitTest)
 
-MERGE (f)-[:CONTAINS]->(t);
+MATCH (f:File {file_id:'file-021'})
+MATCH (t:UnitTest)
 
-MATCH
+MERGE (f)-[:CONTAINS]->(t)
 
-(test001:UnitTest {test_id:'test-001'}),
-(test002:UnitTest {test_id:'test-002'}),
-(test003:UnitTest {test_id:'test-003'}),
-(test004:UnitTest {test_id:'test-004'}),
-(test005:UnitTest {test_id:'test-005'}),
-(test006:UnitTest {test_id:'test-006'}),
-(test007:UnitTest {test_id:'test-007'}),
-(test008:UnitTest {test_id:'test-008'}),
-(test009:UnitTest {test_id:'test-009'}),
-(test010:UnitTest {test_id:'test-010'}),
-(test011:UnitTest {test_id:'test-011'}),
-(test012:UnitTest {test_id:'test-012'}),
-(test013:UnitTest {test_id:'test-013'}),
+RETURN count(*) AS relationships_created;
 
-(method013:Method {method_id:'method-013'}),
-(method015:Method {method_id:'method-015'}),
-(method017:Method {method_id:'method-017'}),
-(method020:Method {method_id:'method-020'}),
-(method021:Method {method_id:'method-021'}),
-(method022:Method {method_id:'method-022'}),
-(method023:Method {method_id:'method-023'}),
-(method024:Method {method_id:'method-024'}),
-(method027:Method {method_id:'method-027'}),
-(method029:Method {method_id:'method-029'}),
-(method030:Method {method_id:'method-030'}),
-(method011:Method {method_id:'method-011'}),
-(method040:Method {method_id:'method-040'})
+UNWIND [
 
-CREATE
+['test-001','method-013'],
+['test-002','method-015'],
+['test-003','method-017'],
+['test-004','method-020'],
+['test-005','method-021'],
+['test-006','method-022'],
+['test-007','method-023'],
+['test-008','method-024'],
+['test-009','method-027'],
+['test-010','method-029'],
+['test-011','method-030'],
+['test-012','method-011'],
+['test-013','method-040']
 
-(test001)-[:TESTS]->(method013),
-(test002)-[:TESTS]->(method015),
-(test003)-[:TESTS]->(method017),
-(test004)-[:TESTS]->(method020),
-(test005)-[:TESTS]->(method021),
-(test006)-[:TESTS]->(method022),
-(test007)-[:TESTS]->(method023),
-(test008)-[:TESTS]->(method024),
-(test009)-[:TESTS]->(method027),
-(test010)-[:TESTS]->(method029),
-(test011)-[:TESTS]->(method030),
-(test012)-[:TESTS]->(method011),
-(test013)-[:TESTS]->(method040);
+] AS row
 
+MATCH (t:UnitTest {test_id: row[0]})
+MATCH (m:Method {method_id: row[1]})
 
+MERGE (t)-[:TESTS]->(m)
 
-
-
+RETURN count(*) AS relationships_created;
 
 // ============================================================================
 // FEATURE PRs
@@ -2188,101 +2350,55 @@ url:'https://dev.azure.com/lims/pullrequest/402'
 RETURN count(*);
 
 // ============================================================================
-// FEATURE IMPLEMENTATION PRs
+// FEATURE IMPLEMENTATION PRs & BUG FIX PRs
 // ============================================================================
 
-MATCH
+UNWIND [
 
-(wi101:WorkItem {work_item_id:'WI-101'}),
-(wi102:WorkItem {work_item_id:'WI-102'}),
-(wi103:WorkItem {work_item_id:'WI-103'}),
-(wi104:WorkItem {work_item_id:'WI-104'}),
-(wi105:WorkItem {work_item_id:'WI-105'}),
+/* Feature Work Items */
 
-(wi106:WorkItem {work_item_id:'WI-106'}),
-(wi107:WorkItem {work_item_id:'WI-107'}),
-(wi108:WorkItem {work_item_id:'WI-108'}),
-(wi109:WorkItem {work_item_id:'WI-109'}),
+['WI-101','PR-101'],
+['WI-102','PR-102'],
+['WI-103','PR-103'],
+['WI-104','PR-104'],
+['WI-105','PR-105'],
 
-(wi110:WorkItem {work_item_id:'WI-110'}),
-(wi111:WorkItem {work_item_id:'WI-111'}),
-(wi112:WorkItem {work_item_id:'WI-112'}),
-(wi113:WorkItem {work_item_id:'WI-113'}),
+['WI-106','PR-106'],
+['WI-107','PR-107'],
+['WI-108','PR-108'],
+['WI-109','PR-109'],
 
-(bug201:Bug {bug_id:'BUG-201'}),
-(bug202:Bug {bug_id:'BUG-202'}),
-(bug203:Bug {bug_id:'BUG-203'}),
+['WI-110','PR-110'],
+['WI-111','PR-111'],
+['WI-112','PR-112'],
+['WI-113','PR-113'],
 
-(bug301:Bug {bug_id:'BUG-301'}),
-(bug302:Bug {bug_id:'BUG-302'}),
-(bug303:Bug {bug_id:'BUG-303'}),
+/* Bug Fixes */
 
-(bug401:Bug {bug_id:'BUG-401'}),
-(bug402:Bug {bug_id:'BUG-402'}),
+['BUG-201','PR-201'],
+['BUG-202','PR-202'],
+['BUG-203','PR-203'],
 
-(pr101:PullRequest {pr_id:'PR-101'}),
-(pr102:PullRequest {pr_id:'PR-102'}),
-(pr103:PullRequest {pr_id:'PR-103'}),
-(pr104:PullRequest {pr_id:'PR-104'}),
-(pr105:PullRequest {pr_id:'PR-105'}),
+['BUG-301','PR-301'],
+['BUG-302','PR-302'],
+['BUG-303','PR-303'],
 
-(pr106:PullRequest {pr_id:'PR-106'}),
-(pr107:PullRequest {pr_id:'PR-107'}),
-(pr108:PullRequest {pr_id:'PR-108'}),
-(pr109:PullRequest {pr_id:'PR-109'}),
+['BUG-401','PR-401'],
+['BUG-402','PR-402']
 
-(pr110:PullRequest {pr_id:'PR-110'}),
-(pr111:PullRequest {pr_id:'PR-111'}),
-(pr112:PullRequest {pr_id:'PR-112'}),
-(pr113:PullRequest {pr_id:'PR-113'}),
+] AS row
 
-(pr201:PullRequest {pr_id:'PR-201'}),
-(pr202:PullRequest {pr_id:'PR-202'}),
-(pr203:PullRequest {pr_id:'PR-203'}),
+MATCH (pr:PullRequest {pr_id: row[1]})
 
-(pr301:PullRequest {pr_id:'PR-301'}),
-(pr302:PullRequest {pr_id:'PR-302'}),
-(pr303:PullRequest {pr_id:'PR-303'}),
+MATCH (item)
+WHERE
+    (item:WorkItem AND item.work_item_id = row[0])
+    OR
+    (item:Bug AND item.bug_id = row[0])
 
-(pr401:PullRequest {pr_id:'PR-401'}),
-(pr402:PullRequest {pr_id:'PR-402'})
+MERGE (item)-[:ASSOCIATED_WITH]->(pr)
 
-CREATE
-
-(wi101)-[:ASSOCIATED_WITH]->(pr101),
-(wi102)-[:ASSOCIATED_WITH]->(pr102),
-(wi103)-[:ASSOCIATED_WITH]->(pr103),
-(wi104)-[:ASSOCIATED_WITH]->(pr104),
-(wi105)-[:ASSOCIATED_WITH]->(pr105),
-
-(wi106)-[:ASSOCIATED_WITH]->(pr106),
-(wi107)-[:ASSOCIATED_WITH]->(pr107),
-(wi108)-[:ASSOCIATED_WITH]->(pr108),
-(wi109)-[:ASSOCIATED_WITH]->(pr109),
-
-(wi110)-[:ASSOCIATED_WITH]->(pr110),
-(wi111)-[:ASSOCIATED_WITH]->(pr111),
-(wi112)-[:ASSOCIATED_WITH]->(pr112),
-(wi113)-[:ASSOCIATED_WITH]->(pr113),
-
-// ============================================================================
-// BUG FIX PRs
-// ============================================================================
-
-(bug201)-[:ASSOCIATED_WITH]->(pr201),
-(bug202)-[:ASSOCIATED_WITH]->(pr202),
-(bug203)-[:ASSOCIATED_WITH]->(pr203),
-
-(bug301)-[:ASSOCIATED_WITH]->(pr301),
-(bug302)-[:ASSOCIATED_WITH]->(pr302),
-(bug303)-[:ASSOCIATED_WITH]->(pr303),
-
-(bug401)-[:ASSOCIATED_WITH]->(pr401),
-(bug402)-[:ASSOCIATED_WITH]->(pr402)
-
-RETURN count(*);
-
-
+RETURN count(*) AS relationships_created;
 
 
 // ============================================================================
@@ -2465,252 +2581,170 @@ url:'https://dev.azure.com/lims/commit/402'
 
 RETURN count(*);
 
+UNWIND [
 
-MATCH
+['PR-101','commit-101'],
+['PR-102','commit-102'],
+['PR-103','commit-103'],
+['PR-104','commit-104'],
+['PR-105','commit-105'],
 
-(pr101:PullRequest {pr_id:'PR-101'}),
-(pr102:PullRequest {pr_id:'PR-102'}),
-(pr103:PullRequest {pr_id:'PR-103'}),
-(pr104:PullRequest {pr_id:'PR-104'}),
-(pr105:PullRequest {pr_id:'PR-105'}),
+['PR-106','commit-106'],
+['PR-107','commit-107'],
+['PR-108','commit-108'],
+['PR-109','commit-109'],
 
-(pr106:PullRequest {pr_id:'PR-106'}),
-(pr107:PullRequest {pr_id:'PR-107'}),
-(pr108:PullRequest {pr_id:'PR-108'}),
-(pr109:PullRequest {pr_id:'PR-109'}),
+['PR-110','commit-110'],
+['PR-111','commit-111'],
+['PR-112','commit-112'],
+['PR-113','commit-113'],
 
-(pr110:PullRequest {pr_id:'PR-110'}),
-(pr111:PullRequest {pr_id:'PR-111'}),
-(pr112:PullRequest {pr_id:'PR-112'}),
-(pr113:PullRequest {pr_id:'PR-113'}),
+['PR-201','commit-201'],
+['PR-202','commit-202'],
+['PR-203','commit-203'],
 
-(pr201:PullRequest {pr_id:'PR-201'}),
-(pr202:PullRequest {pr_id:'PR-202'}),
-(pr203:PullRequest {pr_id:'PR-203'}),
+['PR-301','commit-301'],
+['PR-302','commit-302'],
+['PR-303','commit-303'],
 
-(pr301:PullRequest {pr_id:'PR-301'}),
-(pr302:PullRequest {pr_id:'PR-302'}),
-(pr303:PullRequest {pr_id:'PR-303'}),
+['PR-401','commit-401'],
+['PR-402','commit-402']
 
-(pr401:PullRequest {pr_id:'PR-401'}),
-(pr402:PullRequest {pr_id:'PR-402'}),
+] AS row
 
-(commit101:Commit {commit_id:'commit-101'}),
-(commit102:Commit {commit_id:'commit-102'}),
-(commit103:Commit {commit_id:'commit-103'}),
-(commit104:Commit {commit_id:'commit-104'}),
-(commit105:Commit {commit_id:'commit-105'}),
+MATCH (pr:PullRequest {pr_id: row[0]})
+MATCH (c:Commit {commit_id: row[1]})
 
-(commit106:Commit {commit_id:'commit-106'}),
-(commit107:Commit {commit_id:'commit-107'}),
-(commit108:Commit {commit_id:'commit-108'}),
-(commit109:Commit {commit_id:'commit-109'}),
+MERGE (pr)-[:CONTAINS]->(c)
 
-(commit110:Commit {commit_id:'commit-110'}),
-(commit111:Commit {commit_id:'commit-111'}),
-(commit112:Commit {commit_id:'commit-112'}),
-(commit113:Commit {commit_id:'commit-113'}),
-
-(commit201:Commit {commit_id:'commit-201'}),
-(commit202:Commit {commit_id:'commit-202'}),
-(commit203:Commit {commit_id:'commit-203'}),
-
-(commit301:Commit {commit_id:'commit-301'}),
-(commit302:Commit {commit_id:'commit-302'}),
-(commit303:Commit {commit_id:'commit-303'}),
-
-(commit401:Commit {commit_id:'commit-401'}),
-(commit402:Commit {commit_id:'commit-402'})
-
-CREATE
-
-(pr101)-[:CONTAINS]->(commit101),
-(pr102)-[:CONTAINS]->(commit102),
-(pr103)-[:CONTAINS]->(commit103),
-(pr104)-[:CONTAINS]->(commit104),
-(pr105)-[:CONTAINS]->(commit105),
-
-(pr106)-[:CONTAINS]->(commit106),
-(pr107)-[:CONTAINS]->(commit107),
-(pr108)-[:CONTAINS]->(commit108),
-(pr109)-[:CONTAINS]->(commit109),
-
-(pr110)-[:CONTAINS]->(commit110),
-(pr111)-[:CONTAINS]->(commit111),
-(pr112)-[:CONTAINS]->(commit112),
-(pr113)-[:CONTAINS]->(commit113),
-
-(pr201)-[:CONTAINS]->(commit201),
-(pr202)-[:CONTAINS]->(commit202),
-(pr203)-[:CONTAINS]->(commit203),
-
-(pr301)-[:CONTAINS]->(commit301),
-(pr302)-[:CONTAINS]->(commit302),
-(pr303)-[:CONTAINS]->(commit303),
-
-(pr401)-[:CONTAINS]->(commit401),
-(pr402)-[:CONTAINS]->(commit402)
-
-RETURN count(*);
-
-
+RETURN count(*) AS relationships_created;
 
 
 // ============================================================================
 // Commit to File mapping
 // ============================================================================
 
-MATCH
+UNWIND [
 
-(commit101:Commit {commit_id:'commit-101'}),
-(commit102:Commit {commit_id:'commit-102'}),
-(commit103:Commit {commit_id:'commit-103'}),
-(commit104:Commit {commit_id:'commit-104'}),
-(commit105:Commit {commit_id:'commit-105'}),
+/* WI-101 Register Sample */
 
-(commit106:Commit {commit_id:'commit-106'}),
-(commit107:Commit {commit_id:'commit-107'}),
-(commit108:Commit {commit_id:'commit-108'}),
-(commit109:Commit {commit_id:'commit-109'}),
+['commit-101','file-001'],
+['commit-101','file-005'],
+['commit-101','file-015'],
 
-(commit110:Commit {commit_id:'commit-110'}),
-(commit111:Commit {commit_id:'commit-111'}),
-(commit112:Commit {commit_id:'commit-112'}),
-(commit113:Commit {commit_id:'commit-113'}),
+/* WI-102 Validate Metadata */
 
-(commit201:Commit {commit_id:'commit-201'}),
-(commit202:Commit {commit_id:'commit-202'}),
-(commit203:Commit {commit_id:'commit-203'}),
+['commit-102','file-005'],
 
-(commit301:Commit {commit_id:'commit-301'}),
-(commit302:Commit {commit_id:'commit-302'}),
-(commit303:Commit {commit_id:'commit-303'}),
+/* WI-103 Assign Laboratory */
 
-(commit401:Commit {commit_id:'commit-401'}),
-(commit402:Commit {commit_id:'commit-402'}),
+['commit-103','file-001'],
+['commit-103','file-005'],
 
-(file001:File {file_id:'file-001'}),
-(file002:File {file_id:'file-002'}),
-(file003:File {file_id:'file-003'}),
-(file004:File {file_id:'file-004'}),
+/* WI-104 Registration Exceptions */
 
-(file005:File {file_id:'file-005'}),
-(file006:File {file_id:'file-006'}),
-(file007:File {file_id:'file-007'}),
-(file008:File {file_id:'file-008'}),
-(file009:File {file_id:'file-009'}),
+['commit-104','file-005'],
+['commit-104','file-009'],
+['commit-104','file-019'],
 
-(file010:File {file_id:'file-010'}),
-(file011:File {file_id:'file-011'}),
-(file012:File {file_id:'file-012'}),
+/* WI-105 Test Orders */
 
-(file013:File {file_id:'file-013'}),
-(file014:File {file_id:'file-014'}),
+['commit-105','file-006'],
+['commit-105','file-017'],
 
-(file015:File {file_id:'file-015'}),
-(file016:File {file_id:'file-016'}),
-(file017:File {file_id:'file-017'}),
-(file018:File {file_id:'file-018'}),
-(file019:File {file_id:'file-019'}),
+/* WI-106 Enter Results */
 
-(file020:File {file_id:'file-020'})
+['commit-106','file-002'],
+['commit-106','file-007'],
+['commit-106','file-016'],
 
-CREATE
+/* WI-107 Validate Results */
 
-// WI-101 Register Sample
-(commit101)-[:MODIFIES]->(file001),
-(commit101)-[:MODIFIES]->(file005),
-(commit101)-[:MODIFIES]->(file015),
+['commit-107','file-002'],
+['commit-107','file-007'],
 
-// WI-102 Validate Metadata
-(commit102)-[:MODIFIES]->(file005),
+/* WI-108 Approve Results */
 
-// WI-103 Assign Laboratory
-(commit103)-[:MODIFIES]->(file001),
-(commit103)-[:MODIFIES]->(file005),
+['commit-108','file-002'],
+['commit-108','file-007'],
+['commit-108','file-011'],
 
-// WI-104 Registration Exceptions
-(commit104)-[:MODIFIES]->(file005),
-(commit104)-[:MODIFIES]->(file009),
-(commit104)-[:MODIFIES]->(file019),
+/* WI-109 Release Results */
 
-// WI-105 Test Orders
-(commit105)-[:MODIFIES]->(file006),
-(commit105)-[:MODIFIES]->(file017),
+['commit-109','file-002'],
+['commit-109','file-007'],
+['commit-109','file-004'],
+['commit-109','file-008'],
+['commit-109','file-013'],
+['commit-109','file-020'],
 
-// WI-106 Enter Results
-(commit106)-[:MODIFIES]->(file002),
-(commit106)-[:MODIFIES]->(file007),
-(commit106)-[:MODIFIES]->(file016),
+/* WI-110 Authentication */
 
-// WI-107 Validate Results
-(commit107)-[:MODIFIES]->(file002),
-(commit107)-[:MODIFIES]->(file007),
+['commit-110','file-003'],
+['commit-110','file-010'],
+['commit-110','file-018'],
 
-// WI-108 Approve Results
-(commit108)-[:MODIFIES]->(file002),
-(commit108)-[:MODIFIES]->(file007),
-(commit108)-[:MODIFIES]->(file011),
+/* WI-111 RBAC */
 
-// WI-109 Release Results
-(commit109)-[:MODIFIES]->(file002),
-(commit109)-[:MODIFIES]->(file007),
-(commit109)-[:MODIFIES]->(file004),
-(commit109)-[:MODIFIES]->(file008),
-(commit109)-[:MODIFIES]->(file013),
-(commit109)-[:MODIFIES]->(file020),
+['commit-111','file-011'],
+['commit-111','file-018'],
 
-// WI-110 Authentication
-(commit110)-[:MODIFIES]->(file003),
-(commit110)-[:MODIFIES]->(file010),
-(commit110)-[:MODIFIES]->(file018),
+/* WI-112 MFA */
 
-// WI-111 RBAC
-(commit111)-[:MODIFIES]->(file011),
-(commit111)-[:MODIFIES]->(file018),
+['commit-112','file-003'],
+['commit-112','file-012'],
 
-// WI-112 MFA
-(commit112)-[:MODIFIES]->(file003),
-(commit112)-[:MODIFIES]->(file012),
+/* WI-113 Audit Logging */
 
-// WI-113 Audit Logging
-(commit113)-[:MODIFIES]->(file009),
-(commit113)-[:MODIFIES]->(file019),
+['commit-113','file-009'],
+['commit-113','file-019'],
 
-// BUG-201
-(commit201)-[:MODIFIES]->(file005),
-(commit201)-[:MODIFIES]->(file015),
+/* BUG-201 */
 
-// BUG-202
-(commit202)-[:MODIFIES]->(file005),
+['commit-201','file-005'],
+['commit-201','file-015'],
 
-// BUG-203
-(commit203)-[:MODIFIES]->(file005),
+/* BUG-202 */
 
-// BUG-301
-(commit301)-[:MODIFIES]->(file007),
+['commit-202','file-005'],
 
-// BUG-302
-(commit302)-[:MODIFIES]->(file007),
-(commit302)-[:MODIFIES]->(file011),
+/* BUG-203 */
 
-// BUG-303
-(commit303)-[:MODIFIES]->(file020),
-(commit303)-[:MODIFIES]->(file013),
+['commit-203','file-005'],
 
-// BUG-401
-(commit401)-[:MODIFIES]->(file003),
-(commit401)-[:MODIFIES]->(file010),
-(commit401)-[:MODIFIES]->(file012),
+/* BUG-301 */
 
-// BUG-402
-(commit402)-[:MODIFIES]->(file009),
-(commit402)-[:MODIFIES]->(file019)
+['commit-301','file-007'],
 
-RETURN count(*);
+/* BUG-302 */
 
+['commit-302','file-007'],
+['commit-302','file-011'],
 
+/* BUG-303 */
 
+['commit-303','file-020'],
+['commit-303','file-013'],
+
+/* BUG-401 */
+
+['commit-401','file-003'],
+['commit-401','file-010'],
+['commit-401','file-012'],
+
+/* BUG-402 */
+
+['commit-402','file-009'],
+['commit-402','file-019']
+
+] AS row
+
+MATCH (c:Commit {commit_id: row[0]})
+MATCH (f:File {file_id: row[1]})
+
+MERGE (c)-[:MODIFIES]->(f)
+
+RETURN count(*) AS relationships_created;
 
 // ============================================================================
 // Commit to Method mapping
@@ -3280,28 +3314,28 @@ CREATE
 
 (pipe001:Pipeline {
 pipeline_id:'PIPE-001',
-name:'Sample Service Pipeline',
+name:'API Pipeline',
 yaml_path:'/deployment/pipelines/sample-service-build.yml',
 url:'https://dev.azure.com/lims/pipelines/001'
 }),
 
 (pipe002:Pipeline {
 pipeline_id:'PIPE-002',
-name:'Result Service Pipeline',
+name:'Core Services Pipeline',
 yaml_path:'/deployment/pipelines/result-service-build.yml',
 url:'https://dev.azure.com/lims/pipelines/002'
 }),
 
 (pipe003:Pipeline {
 pipeline_id:'PIPE-003',
-name:'Security Service Pipeline',
+name:'Security Pipeline',
 yaml_path:'/deployment/pipelines/security-service-build.yml',
 url:'https://dev.azure.com/lims/pipelines/003'
 }),
 
 (pipe004:Pipeline {
 pipeline_id:'PIPE-004',
-name:'Integration Service Pipeline',
+name:'Integration Pipeline',
 yaml_path:'/deployment/pipelines/integration-service-build.yml',
 url:'https://dev.azure.com/lims/pipelines/004'
 });
@@ -3410,6 +3444,31 @@ url:'https://k8s.company.com/prd-eu'
 });
 
 RETURN count(*);
+
+// ============================================================================
+// Folder -> Pipeline Build Ownership
+// ============================================================================
+
+UNWIND [
+
+['folder-003','PIPE-001'], // controllers -> API
+
+['folder-004','PIPE-002'], // services -> Core Services
+['folder-007','PIPE-002'], // persistence -> Core Services
+['folder-008','PIPE-002'], // notifications -> Core Services
+
+['folder-005','PIPE-003'], // security -> Security
+
+['folder-006','PIPE-004']  // integrations -> Integration
+
+] AS row
+
+MATCH (f:Folder {folder_id: row[0]})
+MATCH (p:Pipeline {pipeline_id: row[1]})
+
+MERGE (f)-[:BUILDS]->(p)
+
+RETURN count(*) AS relationships_created;
 
 // ============================================================================
 // Pipeline PRODUCED Artifact
@@ -3965,21 +4024,19 @@ RETURN count(*);
 // INCIDENT -> ENVIRONMENT
 // ============================================================================
 
-MATCH
-(inc001:Incident {incident_id:'INC-2026-001'}),
-(inc002:Incident {incident_id:'INC-2026-002'}),
-(inc003:Incident {incident_id:'INC-2026-003'}),
-(inc004:Incident {incident_id:'INC-2026-004'}),
+UNWIND [
 
-(envUS:Environment {environment_id:'ENV-PRD-US'}),
-(envEU:Environment {environment_id:'ENV-PRD-EU'})
+['INC-2026-001','ENV-PRD-US'],
+['INC-2026-002','ENV-PRD-US'],
 
-CREATE
+['INC-2026-003','ENV-PRD-EU'],
+['INC-2026-004','ENV-PRD-EU']
 
-(inc001)-[:RAISED_IN]->(envUS),
-(inc002)-[:RAISED_IN]->(envUS),
+] AS row
 
-(inc003)-[:RAISED_IN]->(envEU),
-(inc004)-[:RAISED_IN]->(envEU)
+MATCH (inc:Incident {incident_id: row[0]})
+MATCH (env:Environment {environment_id: row[1]})
 
-RETURN count(*);
+MERGE (inc)-[:RAISED_IN]->(env)
+
+RETURN count(*) AS relationships_created;
