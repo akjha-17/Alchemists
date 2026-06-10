@@ -47,13 +47,19 @@ class AuditService:
                 correlation_id: $correlation_id,
                 timestamp: $timestamp,
                 input_data: $input_data,
+                cypher_query: $cypher_query,
+                query_result_summary: $query_result_summary,
+                prompt: $prompt,
+                llm_response: $llm_response,
+                tokens_input: $tokens_input,
+                tokens_output: $tokens_output,
                 action_type: $action_type,
+                action_payload: $action_payload,
+                policy_name: $policy_name,
                 policy_result: $policy_result,
                 policy_reason: $policy_reason,
                 execution_result: $execution_result,
-                duration_ms: $duration_ms,
-                tokens_input: $tokens_input,
-                tokens_output: $tokens_output
+                duration_ms: $duration_ms
             })
             RETURN ae.execution_id AS id
             """
@@ -73,13 +79,19 @@ class AuditService:
                 RETURN ae.execution_id AS id, ae.agent_name AS agent,
                        ae.correlation_id AS correlation_id,
                        ae.timestamp AS timestamp, ae.input_data AS input_data,
+                       ae.cypher_query AS cypher_query,
+                       ae.query_result_summary AS query_result_summary,
+                       ae.prompt AS prompt,
+                       ae.llm_response AS llm_response,
+                       ae.tokens_input AS tokens_input,
+                       ae.tokens_output AS tokens_output,
                        ae.action_type AS action_type,
+                       ae.action_payload AS action_payload,
+                       ae.policy_name AS policy_name,
                        ae.policy_result AS policy_result,
                        ae.policy_reason AS policy_reason,
                        ae.execution_result AS execution_result,
-                       ae.duration_ms AS duration_ms,
-                       ae.tokens_input AS tokens_input,
-                       ae.tokens_output AS tokens_output
+                       ae.duration_ms AS duration_ms
                 ORDER BY ae.timestamp DESC
                 LIMIT $limit
                 """
@@ -99,7 +111,15 @@ class AuditService:
                 RETURN ae.execution_id AS id, ae.agent_name AS agent,
                        ae.correlation_id AS correlation_id,
                        ae.timestamp AS timestamp, ae.input_data AS input_data,
+                       ae.cypher_query AS cypher_query,
+                       ae.query_result_summary AS query_result_summary,
+                       ae.prompt AS prompt,
+                       ae.llm_response AS llm_response,
+                       ae.tokens_input AS tokens_input,
+                       ae.tokens_output AS tokens_output,
                        ae.action_type AS action_type,
+                       ae.action_payload AS action_payload,
+                       ae.policy_name AS policy_name,
                        ae.policy_result AS policy_result,
                        ae.policy_reason AS policy_reason,
                        ae.execution_result AS execution_result,

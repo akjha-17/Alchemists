@@ -105,12 +105,15 @@ export default function AgentsPage() {
     setAgents((prev) => prev.map((a) => a.name === name ? { ...a, x: newX, y: newY } : a))
   }, [])
 
-  // Handle adding a new agent between two existing ones
+  // Handle adding a new agent between two existing ones — inserted at that slot,
+  // not appended to the end, so display name reflects the chosen position.
   const handleAddAgent = useCallback((name: string, description: string, betweenA: string, betweenB: string) => {
     setAgents((prev) => {
-      const aNode = prev.find((n) => n.name === betweenA)
-      const bNode = prev.find((n) => n.name === betweenB)
-      if (!aNode || !bNode) return prev
+      const aIdx = prev.findIndex((n) => n.displayName === betweenA || n.name === betweenA)
+      const bIdx = prev.findIndex((n) => n.displayName === betweenB || n.name === betweenB)
+      if (aIdx === -1 || bIdx === -1) return prev
+      const aNode = prev[aIdx]
+      const bNode = prev[bIdx]
       const colorSet = dynamicColors[prev.length % dynamicColors.length]
       const newAgent: AgentNodeData = {
         name: name.replace(/\s+/g, ''),
@@ -124,7 +127,14 @@ export default function AgentsPage() {
         glowColor: colorSet.glowColor,
         subAgents: [],
       }
-      return [...prev, newAgent]
+      // Wrap-around case (last → first): insert at the end of the ring.
+      const insertAt =
+        bIdx === (aIdx + 1) % prev.length
+          ? aIdx + 1
+          : Math.max(aIdx, bIdx)
+      const next = [...prev]
+      next.splice(insertAt, 0, newAgent)
+      return next
     })
   }, [])
 

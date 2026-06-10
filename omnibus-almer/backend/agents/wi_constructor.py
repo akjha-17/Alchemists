@@ -37,27 +37,9 @@ RETURN DISTINCT
 LIMIT 20
 """
 
-WI_CANDIDATE_SYSTEM = """You are a Work Item Candidate Discovery agent. Analyze the provided input and identify candidate work items.
+WI_CANDIDATE_SYSTEM = WI_CONSTRUCTOR_SYSTEM  # retained for back-compat; same content now
 
-For each candidate, generate:
-- candidate_type: Feature | Bug | Technical Improvement | Action Item
-- candidate_title: concise title
-- candidate_summary: 1-2 sentence description
-- candidate_keywords: comma-separated keywords for context retrieval
-- evidence: the specific input text that supports this candidate
-
-Output as a numbered list with these fields clearly labeled. Identify ALL distinct candidates — do not merge multiple items."""
-
-WI_DRAFT_SYSTEM = """You are a Work Item Constructor agent. Given approved candidates and their retrieved context from the knowledge graph, generate implementation-ready Work Item drafts.
-
-For each candidate, generate:
-- Title
-- Description (detailed implementation description)
-- Acceptance Criteria (numbered, testable)
-- Priority Recommendation (Critical/High/Medium/Low with justification)
-- Related Entities (the graph nodes that informed this WI)
-
-Be specific. Each AC must be independently testable."""
+WI_DRAFT_SYSTEM = WI_CONSTRUCTOR_SYSTEM
 
 
 class WIConstructorAgent(BaseAgent):
@@ -81,7 +63,7 @@ class WIConstructorAgent(BaseAgent):
         return {"search_text": input_data.get("description", "")}
 
     def _get_system_prompt(self) -> str:
-        return WI_CANDIDATE_SYSTEM
+        return WI_CONSTRUCTOR_SYSTEM
 
     def _build_prompt(self, input_data: dict, graph_context: list[dict]) -> str:
         mode = input_data.get("mode", "description")
@@ -93,10 +75,16 @@ class WIConstructorAgent(BaseAgent):
         elif mode == "transcript":
             return self._build_transcript_prompt(input_data, graph_context)
         else:
-            # Original description mode
-            doc_sections = "\n".join(
-                [f"- {r.get('heading', 'N/A')}: {r.get('content', '')[:200]}" for r in graph_context]
-            )
+            # Original description mode — dedupe by heading to avoid repeats from doc-search overlap.
+            seen: set[str] = set()
+            lines: list[str] = []
+            for r in graph_context:
+                heading = r.get("heading", "N/A")
+                if heading in seen:
+                    continue
+                seen.add(heading)
+                lines.append(f"- {heading}: {(r.get('content', '') or '')[:200]}")
+            doc_sections = "\n".join(lines)
             return WI_CONSTRUCTOR_USER.format(
                 description=input_data.get("description", ""),
                 context=doc_sections or "No related documentation found.",
@@ -104,9 +92,15 @@ class WIConstructorAgent(BaseAgent):
 
     def _build_transcript_prompt(self, input_data: dict, graph_context: list[dict]) -> str:
         transcript = input_data.get("transcript", input_data.get("description", ""))
-        doc_context = "\n".join(
-            f"- {r.get('heading', 'N/A')}: {r.get('content', '')[:200]}" for r in graph_context
-        )
+        seen: set[str] = set()
+        lines: list[str] = []
+        for r in graph_context:
+            heading = r.get("heading", "N/A")
+            if heading in seen:
+                continue
+            seen.add(heading)
+            lines.append(f"- {heading}: {(r.get('content', '') or '')[:200]}")
+        doc_context = "\n".join(lines)
         return f"""## Meeting Transcript
 {transcript}
 
@@ -114,29 +108,34 @@ class WIConstructorAgent(BaseAgent):
 {doc_context or 'No related documentation found.'}
 
 ## Instructions
-Analyze this meeting transcript and identify ALL candidate work items:
-- Features discussed
-- Bugs reported
-- Technical improvements mentioned
-- Action items assigned
-
-For each candidate, provide: candidate_type, candidate_title, candidate_summary, candidate_keywords, and evidence (quote from transcript)."""
+Analyse this transcript and produce a flat list of implementation-ready Work Items
+(Epic / Feature / User Story / Task / Bug). Every item MUST include
+work_item_type, title, description, acceptance_criteria, priority, keywords,
+and evidence (a direct quote from the transcript)."""
 
     def _build_security_prompt(self, input_data: dict, graph_context: list[dict]) -> str:
-        findings_info = []
-        related_wis = []
-        doc_context = []
+        seen_findings: set[str] = set()
+        seen_wis: set[str] = set()
+        seen_docs: set[str] = set()
+        findings_info: list[str] = []
+        related_wis: list[str] = []
+        doc_context: list[str] = []
 
         for record in graph_context:
             if record.get("finding_rule"):
-                findings_info.append(
-                    f"- {record['finding_rule']} ({record.get('finding_severity', '')}) "
-                    f"in {record.get('class_name', '')}.{record.get('method_name', '')}() "
-                    f"[{record.get('file_path', '')}]"
-                )
-            if record.get("related_wi_id"):
+                key = f"{record['finding_rule']}|{record.get('class_name', '')}.{record.get('method_name', '')}|{record.get('file_path', '')}"
+                if key not in seen_findings:
+                    seen_findings.add(key)
+                    findings_info.append(
+                        f"- {record['finding_rule']} ({record.get('finding_severity', '')}) "
+                        f"in {record.get('class_name', '')}.{record.get('method_name', '')}() "
+                        f"[{record.get('file_path', '')}]"
+                    )
+            if record.get("related_wi_id") and record["related_wi_id"] not in seen_wis:
+                seen_wis.add(record["related_wi_id"])
                 related_wis.append(f"- [{record['related_wi_id']}] {record.get('related_wi_title', '')}")
-            if record.get("doc_heading"):
+            if record.get("doc_heading") and record["doc_heading"] not in seen_docs:
+                seen_docs.add(record["doc_heading"])
                 doc_context.append(f"- {record['doc_heading']}: {(record.get('doc_content', '') or '')[:200]}")
 
         return f"""## Security Finding
@@ -149,18 +148,18 @@ For each candidate, provide: candidate_type, candidate_title, candidate_summary,
 {chr(10).join(doc_context) or 'None found.'}
 
 ## Instructions
-Generate a remediation Work Item draft for this security finding. Include:
-- Title (clear remediation action)
-- Description (what needs to be fixed and why)
-- Acceptance Criteria (how to verify the fix)
-- Priority based on severity
-- Related methods that need modification"""
+Produce ONE remediation Work Item using the standard fields:
+work_item_type (Bug or Task), title, description, acceptance_criteria,
+priority (based on severity), keywords, evidence (the finding line above),
+and related_documents."""
 
     def _build_flow_prompt(self, input_data: dict, graph_context: list[dict]) -> str:
         flow_info = ""
-        exception_types = set()
-        methods = []
-        related_wis = []
+        exception_types: set[str] = set()
+        seen_methods: set[str] = set()
+        seen_wis: set[str] = set()
+        methods: list[str] = []
+        related_wis: list[str] = []
 
         for record in graph_context:
             if record.get("flow_name") and not flow_info:
@@ -175,8 +174,12 @@ Generate a remediation Work Item draft for this security finding. Include:
             for et in (record.get("exception_types") or []):
                 exception_types.add(et)
             if record.get("method_name"):
-                methods.append(f"- {record.get('class_name', '')}.{record['method_name']}()")
-            if record.get("related_wi_id"):
+                key = f"{record.get('class_name', '')}.{record['method_name']}"
+                if key not in seen_methods:
+                    seen_methods.add(key)
+                    methods.append(f"- {record.get('class_name', '')}.{record['method_name']}()")
+            if record.get("related_wi_id") and record["related_wi_id"] not in seen_wis:
+                seen_wis.add(record["related_wi_id"])
                 related_wis.append(f"- [{record['related_wi_id']}] {record.get('related_wi_title', '')}")
 
         return f"""## Fragile Flow Analysis
@@ -192,12 +195,10 @@ Generate a remediation Work Item draft for this security finding. Include:
 {chr(10).join(related_wis) or 'None'}
 
 ## Instructions
-Generate remediation Work Item(s) to improve the resilience of this flow. Consider:
-- Exception handling improvements
-- Timeout/retry patterns
-- Circuit breaker implementation
-- Monitoring enhancements
-Each WI should be independently deliverable."""
+Generate one or more remediation Work Item(s) using the standard fields:
+work_item_type, title, description, acceptance_criteria, priority, keywords,
+evidence (the flow + exception data above), and related_documents.
+Cover exception handling, timeout/retry, circuit breakers, and monitoring as separate WIs where appropriate."""
 
     def _create_action(self, input_data: dict, graph_context: list[dict], llm_response: str) -> Action:
         return Action(

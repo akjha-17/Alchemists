@@ -58,24 +58,44 @@ class PromptEngineerAgent(BaseAgent):
         return self._assemble_coding_prompt(input_data, graph_context)
 
     def _assemble_coding_prompt(self, input_data: dict, graph_context: list[dict]) -> str:
-        """Pure graph traversal result → structured coding prompt template."""
+        """Pure graph traversal result → structured coding prompt template.
+
+        Cypher cross-joins (WorkItem → DocumentSection x PR → Method x Bug)
+        produce one row per Cartesian combination, so we de-duplicate per list.
+        """
         wi_info = ""
-        doc_sections = []
-        methods = []
-        bugs = []
-        tests = []
+        seen_docs: set[str] = set()
+        seen_methods: set[str] = set()
+        seen_bugs: set[str] = set()
+        seen_tests: set[str] = set()
+        doc_sections: list[str] = []
+        methods: list[str] = []
+        bugs: list[str] = []
+        tests: list[str] = []
 
         for record in graph_context:
             if record.get("wi_title") and not wi_info:
                 wi_info = f"**{record['wi_title']}**\n\n{record.get('wi_description', '') or ''}\n\n**Acceptance Criteria:**\n{record.get('wi_ac', 'N/A') or 'N/A'}"
             if record.get("doc_heading"):
-                doc_sections.append(f"- **{record['doc_heading']}**: {(record.get('doc_content', '') or '')[:300]}")
+                key = record["doc_heading"]
+                if key not in seen_docs:
+                    seen_docs.add(key)
+                    doc_sections.append(f"- **{record['doc_heading']}**: {(record.get('doc_content', '') or '')[:300]}")
             if record.get("method_name"):
-                methods.append(f"- `{record.get('class_name', '')}.{record['method_name']}()` in `{record.get('file_path', '')}`")
+                key = f"{record.get('class_name', '')}.{record['method_name']}"
+                if key not in seen_methods:
+                    seen_methods.add(key)
+                    methods.append(f"- `{record.get('class_name', '')}.{record['method_name']}()` in `{record.get('file_path', '')}`")
             if record.get("bug_title"):
-                bugs.append(f"- [{record.get('bug_id', '')}] {record['bug_title']}: {record.get('bug_root_cause', '')}")
+                key = record.get("bug_id") or record["bug_title"]
+                if key not in seen_bugs:
+                    seen_bugs.add(key)
+                    bugs.append(f"- [{record.get('bug_id', '')}] {record['bug_title']}: {record.get('bug_root_cause', '')}")
             if record.get("test_name"):
-                tests.append(f"- `{record['test_name']}` covers `{record.get('tested_method', '')}`")
+                key = f"{record['test_name']}|{record.get('tested_method', '')}"
+                if key not in seen_tests:
+                    seen_tests.add(key)
+                    tests.append(f"- `{record['test_name']}` covers `{record.get('tested_method', '')}`")
 
         prompt = f"""# Coding Prompt for Work Item
 

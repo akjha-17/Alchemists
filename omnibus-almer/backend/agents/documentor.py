@@ -18,16 +18,24 @@ class DocumentorAgent(BaseAgent):
         return DOCUMENTOR_SYSTEM
 
     def _build_prompt(self, input_data: dict, graph_context: list[dict]) -> str:
-        work_items = []
-        doc_sections = []
+        seen_wi: set[str] = set()
+        seen_docs: set[str] = set()
+        work_items: list[str] = []
+        doc_sections: list[str] = []
 
         for record in graph_context:
-            if "wi_title" in record:
-                work_items.append(
-                    f"- [{record.get('wi_type', 'Story')}] {record['wi_title']} ({record.get('wi_state', 'Done')})"
-                )
-            if "doc_heading" in record:
-                doc_sections.append(f"- {record.get('doc_name', '')}: {record['doc_heading']}")
+            if record.get("wi_title"):
+                key = record["wi_title"]
+                if key not in seen_wi:
+                    seen_wi.add(key)
+                    work_items.append(
+                        f"- [{record.get('wi_type', 'Story')}] {record['wi_title']} ({record.get('wi_state', 'Done')})"
+                    )
+            if record.get("doc_heading"):
+                key = f"{record.get('doc_name', '')}|{record['doc_heading']}"
+                if key not in seen_docs:
+                    seen_docs.add(key)
+                    doc_sections.append(f"- {record.get('doc_name', '')}: {record['doc_heading']}")
 
         report_type = input_data.get("reportType", "sprint_report")
         return DOCUMENTOR_USER.format(

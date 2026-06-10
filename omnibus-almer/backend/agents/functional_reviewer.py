@@ -18,20 +18,29 @@ class FunctionalReviewerAgent(BaseAgent):
         return FUNCTIONAL_REVIEWER_SYSTEM
 
     def _build_prompt(self, input_data: dict, graph_context: list[dict]) -> str:
-        ac_list = []
-        methods_changed = []
-        test_coverage = []
+        ac_text: str | None = None
+        seen_methods: set[str] = set()
+        seen_tests: set[str] = set()
+        methods_changed: list[str] = []
+        test_coverage: list[str] = []
 
         for record in graph_context:
-            if "acceptance_criteria" in record:
-                ac_list.append(record["acceptance_criteria"])
-            if "method_name" in record:
-                methods_changed.append(f"{record.get('class_name', '')}.{record['method_name']}()")
-            if "test_name" in record:
-                test_coverage.append(f"{record['test_name']} → {record.get('tested_method', '')}")
+            # acceptance_criteria is a property on WorkItem — same value on every row.
+            if ac_text is None and record.get("acceptance_criteria"):
+                ac_text = record["acceptance_criteria"]
+            if record.get("method_name"):
+                key = f"{record.get('class_name', '')}.{record['method_name']}"
+                if key not in seen_methods:
+                    seen_methods.add(key)
+                    methods_changed.append(f"{record.get('class_name', '')}.{record['method_name']}()")
+            if record.get("test_name"):
+                key = f"{record['test_name']}|{record.get('tested_method', '')}"
+                if key not in seen_tests:
+                    seen_tests.add(key)
+                    test_coverage.append(f"{record['test_name']} → {record.get('tested_method', '')}")
 
         return FUNCTIONAL_REVIEWER_USER.format(
-            acceptance_criteria="\n".join(ac_list) or "No acceptance criteria found.",
+            acceptance_criteria=ac_text or "No acceptance criteria found.",
             methods_changed="\n".join(f"- {m}" for m in methods_changed) or "No methods identified.",
             test_coverage="\n".join(f"- {t}" for t in test_coverage) or "No test mappings found.",
         )

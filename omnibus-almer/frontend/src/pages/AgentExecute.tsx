@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
-import { Play, Loader2, CheckCircle2, XCircle, Clock, Database, Brain, Shield, FileText, AlertTriangle } from 'lucide-react'
+import { Play, Loader2, CheckCircle2, XCircle, Clock, Database, Brain, Shield, FileText, AlertTriangle, BookOpen, GitPullRequest, Bug as BugIcon, AlertOctagon } from 'lucide-react'
 import { api } from '../lib/api'
 
 type FieldConfig = {
@@ -105,39 +105,79 @@ export default function AgentExecute() {
     return []
   }
 
-  // Parse structured output for better display
+  // Parse structured output for better display.
+  //
+  // Recognised line shapes (in priority order):
+  //   1.        — numbered top-level item (starts a new card)
+  //   2-space + `- ` — sub-bullet under the current field
+  //   `- `      — top-level bullet
+  //   `key:`    — section header (key with no value yet, e.g. `acceptance_criteria:`)
+  //   `key: v`  — key/value line
+  //   markdown table pipes `|` — stripped and re-rendered as bullets (defensive)
   const renderOutput = (output: any): React.ReactNode => {
     if (typeof output === 'string') {
-      // Try to render markdown-like numbered lists nicely
       const lines = output.split('\n')
       return (
         <div className="space-y-1">
           {lines.map((line, i) => {
             const trimmed = line.trim()
             if (!trimmed) return <div key={i} className="h-2" />
-            // Numbered items
-            if (/^\d+\./.test(trimmed)) {
+            // Markdown table rows / separators — render as plain bullets.
+            if (/^\|.*\|$/.test(trimmed) || /^\|?[\s:-]+\|[\s:-]+/.test(trimmed)) {
+              if (/^\|?[\s:-]+\|[\s:-]+/.test(trimmed)) return null
+              const cells = trimmed.split('|').map((c) => c.trim()).filter(Boolean)
               return (
-                <div key={i} className="pl-2 border-l-2 border-omnibus-border/40 py-1">
-                  <span className="text-xs text-omnibus-text leading-relaxed">{trimmed}</span>
+                <div key={i} className="pl-6 text-xs text-omnibus-text">
+                  {cells.join(' — ')}
                 </div>
               )
             }
-            // Key-value lines (e.g., "candidate_type: Feature")
-            const kvMatch = trimmed.match(/^(\w[\w_]+):\s*(.+)$/)
+            // Numbered top-level item
+            if (/^\d+\./.test(trimmed)) {
+              return (
+                <div key={i} className="pl-2 border-l-2 border-omnibus-accent/40 py-1 mt-3">
+                  <span className="text-xs font-medium text-white leading-relaxed">{trimmed}</span>
+                </div>
+              )
+            }
+            // Sub-bullet (indented with spaces in the original line, or starts with '- ')
+            const indented = /^\s{2,}-\s/.test(line)
+            if (indented || /^-\s/.test(trimmed)) {
+              return (
+                <div key={i} className="flex gap-2 text-xs py-0.5 pl-10">
+                  <span className="text-omnibus-muted">•</span>
+                  <span className="text-omnibus-text">{trimmed.replace(/^-\s*/, '')}</span>
+                </div>
+              )
+            }
+            // Section header (key with empty value, e.g. "acceptance_criteria:")
+            const headerMatch = trimmed.match(/^([\w][\w_]*)\s*:\s*$/)
+            if (headerMatch) {
+              return (
+                <div key={i} className="pl-6 pt-1 text-xs font-mono text-cyan-400">
+                  {headerMatch[1]}:
+                </div>
+              )
+            }
+            // Key-value lines
+            const kvMatch = trimmed.match(/^([\w][\w_]*)\s*:\s*(.+)$/)
             if (kvMatch) {
               return (
                 <div key={i} className="flex gap-2 text-xs py-0.5 pl-6">
-                  <span className="text-cyan-400 font-mono min-w-[140px]">{kvMatch[1]}:</span>
-                  <span className="text-omnibus-text">{kvMatch[2]}</span>
+                  <span className="text-cyan-400 font-mono min-w-[160px]">{kvMatch[1]}:</span>
+                  <span className="text-omnibus-text whitespace-pre-wrap">{kvMatch[2]}</span>
                 </div>
               )
             }
-            // Headers (lines ending with :)
-            if (trimmed.endsWith(':') && trimmed.length < 60) {
-              return <div key={i} className="text-sm font-medium text-white mt-3 mb-1">{trimmed}</div>
+            // Markdown headers like "## Foo"
+            if (/^#{1,6}\s/.test(trimmed)) {
+              return (
+                <div key={i} className="text-sm font-medium text-white mt-3 mb-1">
+                  {trimmed.replace(/^#+\s*/, '')}
+                </div>
+              )
             }
-            return <div key={i} className="text-xs text-omnibus-text leading-relaxed">{trimmed}</div>
+            return <div key={i} className="text-xs text-omnibus-text leading-relaxed pl-2">{trimmed}</div>
           })}
         </div>
       )
@@ -331,6 +371,11 @@ export default function AgentExecute() {
                 </div>
               )}
 
+              {/* References (SupportAgent — graph-derived further-investigation links) */}
+              {result.action?.payload?.references && (
+                <ReferencesPanel references={result.action.payload.references} />
+              )}
+
               {/* Error */}
               {result.error && (
                 <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20">
@@ -341,6 +386,127 @@ export default function AgentExecute() {
           )}
         </div>
       </div>
+    </div>
+  )
+}
+
+type ReferencesPayload = {
+  documents?: Array<{ document_id?: string; document_title?: string; section_id?: string; section_title?: string; similarity?: number }>
+  work_items?: Array<{ work_item_id?: string; title?: string; type?: string; status?: string; similarity?: number }>
+  bugs?: Array<{ bug_id?: string; title?: string; severity?: string; status?: string; root_cause?: string; similarity?: number }>
+  similar_incidents?: Array<{ id?: string; title?: string; root_cause?: string; resolution?: string }>
+}
+
+function ReferencesPanel({ references }: { references: ReferencesPayload }) {
+  const docs = references.documents || []
+  const wis = references.work_items || []
+  const bugs = references.bugs || []
+  const incs = references.similar_incidents || []
+  const total = docs.length + wis.length + bugs.length + incs.length
+  if (total === 0) {
+    return (
+      <div className="p-4 rounded-xl bg-omnibus-bg/50 border border-omnibus-border/30">
+        <div className="text-sm font-medium text-white mb-2 flex items-center gap-2">
+          <BookOpen className="w-4 h-4 text-amber-400" />
+          References for Further Investigation
+        </div>
+        <p className="text-xs text-omnibus-muted">
+          No graph-linked references found for this incident. Run the incident embedder
+          (<code className="text-omnibus-accent">quick-embedder-incdident-relationships.py</code>) to
+          populate <code className="text-omnibus-accent">SIMILAR_TO</code> edges.
+        </p>
+      </div>
+    )
+  }
+  const fmt = (s?: number) => (typeof s === 'number' ? `${(s * 100).toFixed(1)}%` : '—')
+  return (
+    <div className="p-4 rounded-xl bg-omnibus-bg/50 border border-omnibus-border/30 space-y-4">
+      <div className="text-sm font-medium text-white flex items-center gap-2">
+        <BookOpen className="w-4 h-4 text-amber-400" />
+        References for Further Investigation
+        <span className="text-[10px] text-omnibus-muted">({total} from knowledge graph)</span>
+      </div>
+
+      {docs.length > 0 && (
+        <div>
+          <div className="text-xs uppercase tracking-wider text-omnibus-muted mb-1 flex items-center gap-1">
+            <FileText className="w-3 h-3" /> Documentation ({docs.length})
+          </div>
+          <div className="space-y-1">
+            {docs.map((d, i) => (
+              <div key={i} className="p-2 rounded-lg bg-omnibus-surface/40 border border-omnibus-border/20">
+                <div className="text-xs text-white">{d.section_title || d.section_id}</div>
+                <div className="text-[11px] text-omnibus-muted">
+                  {d.document_id} · {d.document_title}
+                  <span className="ml-2 text-cyan-400">similarity {fmt(d.similarity)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {wis.length > 0 && (
+        <div>
+          <div className="text-xs uppercase tracking-wider text-omnibus-muted mb-1 flex items-center gap-1">
+            <GitPullRequest className="w-3 h-3" /> Related Work Items ({wis.length})
+          </div>
+          <div className="space-y-1">
+            {wis.map((w, i) => (
+              <div key={i} className="p-2 rounded-lg bg-omnibus-surface/40 border border-omnibus-border/20">
+                <div className="text-xs text-white">{w.work_item_id} — {w.title}</div>
+                <div className="text-[11px] text-omnibus-muted">
+                  {w.type || ''} · {w.status || ''}
+                  <span className="ml-2 text-cyan-400">similarity {fmt(w.similarity)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {bugs.length > 0 && (
+        <div>
+          <div className="text-xs uppercase tracking-wider text-omnibus-muted mb-1 flex items-center gap-1">
+            <BugIcon className="w-3 h-3" /> Historical Bugs ({bugs.length})
+          </div>
+          <div className="space-y-1">
+            {bugs.map((b, i) => (
+              <div key={i} className="p-2 rounded-lg bg-omnibus-surface/40 border border-omnibus-border/20">
+                <div className="text-xs text-white">{b.bug_id} — {b.title}</div>
+                <div className="text-[11px] text-omnibus-muted">
+                  {b.severity || ''} · {b.status || ''}
+                  <span className="ml-2 text-cyan-400">similarity {fmt(b.similarity)}</span>
+                </div>
+                {b.root_cause && (
+                  <div className="text-[11px] text-omnibus-text mt-1 italic">RCA: {b.root_cause}</div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {incs.length > 0 && (
+        <div>
+          <div className="text-xs uppercase tracking-wider text-omnibus-muted mb-1 flex items-center gap-1">
+            <AlertOctagon className="w-3 h-3" /> Similar Past Incidents ({incs.length})
+          </div>
+          <div className="space-y-1">
+            {incs.map((i, idx) => (
+              <div key={idx} className="p-2 rounded-lg bg-omnibus-surface/40 border border-omnibus-border/20">
+                <div className="text-xs text-white">{i.id} — {i.title}</div>
+                {i.root_cause && (
+                  <div className="text-[11px] text-omnibus-text mt-1 italic">RCA: {i.root_cause}</div>
+                )}
+                {i.resolution && (
+                  <div className="text-[11px] text-emerald-400/80 mt-0.5">Fix: {i.resolution}</div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

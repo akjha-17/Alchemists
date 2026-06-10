@@ -5,7 +5,7 @@ WI_CONSTRUCTOR_QUERY = """
 MATCH (ds:DocumentSection)
 WHERE ds.content CONTAINS $search_text OR ds.title CONTAINS $search_text
 OPTIONAL MATCH (doc:Document)-[:CONTAINS]->(ds)
-RETURN ds.title AS heading, ds.content AS content, doc.title AS doc_name
+RETURN DISTINCT ds.title AS heading, ds.content AS content, doc.title AS doc_name
 LIMIT 10
 """
 
@@ -22,7 +22,7 @@ OPTIONAL MATCH (ut:UnitTest)-[:TESTS]->(m)
 OPTIONAL MATCH (bug:Bug)-[:ASSOCIATED_WITH]->(bpr:PullRequest)
     -[:CONTAINS]->(bc:Commit)
     -[:MODIFIES]->(m)
-RETURN
+RETURN DISTINCT
     wi.title AS wi_title,
     wi.description AS wi_description,
     wi.acceptance_criteria AS wi_ac,
@@ -49,7 +49,7 @@ OPTIONAL MATCH (wi)-[:ASSOCIATED_WITH]->(pr:PullRequest {pr_id: $pr_id})
     -[:CONTAINS]->(cls:Class)
     -[:CONTAINS]->(m:Method)
 OPTIONAL MATCH (ut:UnitTest)-[:TESTS]->(m)
-RETURN
+RETURN DISTINCT
     wi.acceptance_criteria AS acceptance_criteria,
     wi.title AS wi_title,
     cls.name AS class_name,
@@ -67,7 +67,7 @@ MATCH (pr:PullRequest {pr_id: $pr_id})
     -[:CONTAINS]->(cls:Class)
     -[:CONTAINS]->(m:Method)
 OPTIONAL MATCH (m)-[:HAS_FINDING]->(sf:SecurityFinding)
-RETURN
+RETURN DISTINCT
     m.name AS method_name,
     cls.name AS class_name,
     f.path AS file_path,
@@ -87,14 +87,13 @@ OPTIONAL MATCH (wi)-[:ASSOCIATED_WITH]->(pr:PullRequest)
     -[:CONTAINS]->(cls:Class)
     -[:CONTAINS]->(m:Method)
 OPTIONAL MATCH (ut:UnitTest)-[:TESTS]->(m)
-RETURN
+RETURN DISTINCT
     wi.acceptance_criteria AS acceptance_criteria,
     wi.title AS wi_title,
     cls.name AS class_name,
     m.name AS method_name,
     m.signature AS method_signature,
-    ut.name AS test_name,
-    ut.name AS test_file
+    ut.name AS test_name
 LIMIT 30
 """
 
@@ -102,7 +101,7 @@ DOCUMENTOR_QUERY = """
 MATCH (iter:Iteration {name: $iteration_name})-[:CONTAINS]->(wi:WorkItem)
 OPTIONAL MATCH (wi)-[:REFERENCES]->(ds:DocumentSection)
 OPTIONAL MATCH (doc:Document)-[:CONTAINS]->(ds)
-RETURN
+RETURN DISTINCT
     wi.title AS wi_title,
     wi.work_item_type AS wi_type,
     wi.state AS wi_state,
@@ -114,20 +113,114 @@ LIMIT 50
 """
 
 RELEASE_PLANNER_QUERY = """
-MATCH (iter:Iteration {name: $iteration_name})-[:CONTAINS]->(wi:WorkItem)
-MATCH (wi)-[:ASSOCIATED_WITH]->(pr:PullRequest)
-    -[:CONTAINS]->(c:Commit)
-    -[:MODIFIES]->(f:File)
-OPTIONAL MATCH (rel:Release)-[:CREATED_FROM]->(iter)
-OPTIONAL MATCH (rel)-[:DEPLOYED_BY]->(p:Pipeline)
-RETURN DISTINCT
-    f.path AS file_path,
-    f.name AS file_name,
-    c.commit_id AS commit_hash,
-    c.message AS commit_message,
-    p.name AS pipeline_name,
-    rel.name AS release_name
-LIMIT 30
+MATCH (iter:Iteration {name: $iteration_name})
+
+// Work items in the iteration
+CALL {
+    WITH iter
+    OPTIONAL MATCH (iter)-[:CONTAINS]->(wi:WorkItem)
+    RETURN collect(DISTINCT {
+        id: wi.work_item_id,
+        title: wi.title,
+        type: wi.work_item_type,
+        state: wi.state,
+        priority: wi.priority
+    }) AS work_items
+}
+
+// Files modified by commits on PRs of those work items
+CALL {
+    WITH iter
+    OPTIONAL MATCH (iter)-[:CONTAINS]->(wi:WorkItem)
+        -[:ASSOCIATED_WITH]->(pr:PullRequest)
+        -[:CONTAINS]->(c:Commit)
+        -[:MODIFIES]->(f:File)
+    RETURN collect(DISTINCT {
+        path: f.path,
+        name: f.name,
+        pr_id: pr.pr_id,
+        pr_title: pr.title,
+        commit: c.commit_id,
+        commit_message: c.message
+    }) AS files
+}
+
+// Pipelines triggered by the changed files (Folder -> Pipeline)
+CALL {
+    WITH iter
+    OPTIONAL MATCH (iter)-[:CONTAINS]->(:WorkItem)
+        -[:ASSOCIATED_WITH]->(:PullRequest)
+        -[:CONTAINS]->(:Commit)
+        -[:MODIFIES]->(f:File)
+        <-[:CONTAINS]-(folder:Folder)-[:BUILDS]->(p:Pipeline)
+    RETURN collect(DISTINCT {
+        pipeline_id: p.pipeline_id,
+        name: p.name,
+        yaml_path: p.yaml_path,
+        url: p.url,
+        source: 'triggered-by-changes'
+    }) AS triggered_pipelines
+}
+
+// Release that will be created from this iteration (and adjacent releases)
+CALL {
+    WITH iter
+    OPTIONAL MATCH (rel:Release)-[:CREATED_FROM]->(iter)
+    OPTIONAL MATCH (prev:Release)-[:NEXT_RELEASE]->(rel)
+    OPTIONAL MATCH (rel)-[:NEXT_RELEASE]->(next:Release)
+    RETURN
+        rel.release_id AS release_id,
+        rel.name AS release_name,
+        rel.release_number AS release_number,
+        rel.created_date AS release_date,
+        prev.name AS previous_release,
+        next.name AS next_release
+}
+
+// Artifacts included in the release
+CALL {
+    WITH iter
+    OPTIONAL MATCH (rel:Release)-[:CREATED_FROM]->(iter)
+    OPTIONAL MATCH (rel)-[:INCLUDES]->(a:Artifact)
+    OPTIONAL MATCH (producer:Pipeline)-[:PRODUCED]->(a)
+    RETURN collect(DISTINCT {
+        id: a.artifact_id,
+        name: a.name,
+        version: a.version,
+        type: a.artifact_type,
+        url: a.url,
+        produced_by: producer.name
+    }) AS artifacts
+}
+
+// Pipelines explicitly attached to the release
+CALL {
+    WITH iter
+    OPTIONAL MATCH (rel:Release)-[:CREATED_FROM]->(iter)
+    OPTIONAL MATCH (rel)-[:DEPLOYED_BY]->(rp:Pipeline)
+    RETURN collect(DISTINCT {
+        pipeline_id: rp.pipeline_id,
+        name: rp.name,
+        yaml_path: rp.yaml_path,
+        url: rp.url,
+        source: 'release-deploys'
+    }) AS release_pipelines
+}
+
+RETURN
+    iter.name AS iteration_name,
+    iter.iteration_id AS iteration_id,
+    work_items,
+    files,
+    triggered_pipelines,
+    release_pipelines,
+    release_id,
+    release_name,
+    release_number,
+    release_date,
+    previous_release,
+    next_release,
+    artifacts
 """
 
 LOG_ANALYZER_QUERY = """
@@ -207,34 +300,81 @@ LIMIT 50
 
 SUPPORT_AGENT_QUERY = """
 MATCH (inc:Incident {incident_id: $incident_id})
-OPTIONAL MATCH (inc)-[:ASSOCIATED_WITH]->(wi:WorkItem)
-OPTIONAL MATCH (wi)-[:ASSOCIATED_WITH]->(pr:PullRequest)
-    -[:CONTAINS]->(c:Commit)
-    -[:MODIFIES]->(f:File)
-    -[:CONTAINS]->(cls:Class)
-    -[:CONTAINS]->(m:Method)
-OPTIONAL MATCH (m)<-[:CONTAINS]-(flow_cls:Class)<-[:CONTAINS]-(flow_f:File)
-OPTIONAL MATCH (flow:Flow)-[:STARTS_WITH|CONTAINS*1..3]->(m)
+
+// Environment is modelled as a relationship in the seed, not a property.
+OPTIONAL MATCH (inc)-[:RAISED_IN]->(env_inc:Environment)
+
+// Highest-similarity related WorkItem (edge produced by the incident embedder).
+CALL {
+    WITH inc
+    OPTIONAL MATCH (inc)-[sim_wi:SIMILAR_TO]->(w:WorkItem)
+    RETURN w AS related_wi
+    ORDER BY sim_wi.similarity IS NULL, sim_wi.similarity DESC
+    LIMIT 1
+}
+
+// Methods that implement the related WorkItem (seed creates IMPLEMENTED_BY shortcut).
+OPTIONAL MATCH (related_wi)-[:IMPLEMENTED_BY]->(m:Method)
+
+// Flow metrics for those methods. Seed uses (Method)-[:PART_OF]->(Flow); no MONTHLY rows.
+OPTIONAL MATCH (m)-[:PART_OF]->(flow:Flow)
 OPTIONAL MATCH (flow)-[:HAS_METRIC]->(fm:FlowMetric)-[:OBSERVED_IN]->(env:Environment)
-WHERE fm.period_type = 'MONTHLY'
-WITH inc, wi, m, flow, fm, env
+WITH inc, env_inc, related_wi, m, flow, fm, env
 ORDER BY fm.period_start DESC
-WITH inc, wi, collect(DISTINCT m.name) AS related_methods,
+WITH inc, env_inc, related_wi,
+     collect(DISTINCT m.name) AS related_methods,
      collect(DISTINCT {flow: flow.name, fragility: fm.fragility_score, risk: fm.risk_score, env: env.name})[..5] AS flow_metrics
-OPTIONAL MATCH (similar:Incident)
-WHERE similar.incident_id <> inc.incident_id
-  AND (similar.title CONTAINS inc.title OR inc.title CONTAINS similar.title)
+
+// Embedding-driven similar past incidents (sorted by similarity).
+OPTIONAL MATCH (inc)-[sim_inc:SIMILAR_TO]->(other:Incident)
+WHERE other.incident_id <> inc.incident_id
+WITH inc, env_inc, related_wi, related_methods, flow_metrics, other, sim_inc
+ORDER BY sim_inc.similarity IS NULL, sim_inc.similarity DESC
+WITH inc, env_inc, related_wi, related_methods, flow_metrics,
+     collect(DISTINCT {id: other.incident_id, title: other.title, root_cause: other.root_cause, resolution: other.resolution})[..3] AS similar_incidents
+
+// Related documentation sections (via incident embedding).
+CALL {
+    WITH inc
+    OPTIONAL MATCH (inc)-[sim_ds:SIMILAR_TO]->(ds:DocumentSection)
+    OPTIONAL MATCH (doc:Document)-[:CONTAINS]->(ds)
+    WITH ds, doc, sim_ds
+    ORDER BY sim_ds.similarity IS NULL, sim_ds.similarity DESC
+    RETURN collect(DISTINCT {document_id: doc.document_id, document_title: doc.title, section_id: ds.section_id, section_title: ds.title, similarity: sim_ds.similarity})[..5] AS related_documents
+}
+
+// Related historical bugs (via incident embedding).
+CALL {
+    WITH inc
+    OPTIONAL MATCH (inc)-[sim_bug:SIMILAR_TO]->(bug:Bug)
+    WITH bug, sim_bug
+    ORDER BY sim_bug.similarity IS NULL, sim_bug.similarity DESC
+    RETURN collect(DISTINCT {bug_id: bug.bug_id, title: bug.title, severity: bug.severity, status: bug.status, root_cause: bug.root_cause, similarity: sim_bug.similarity})[..3] AS related_bugs
+}
+
+// Additional related work items (beyond the top-1 selected above).
+CALL {
+    WITH inc
+    OPTIONAL MATCH (inc)-[sim_wi2:SIMILAR_TO]->(wi2:WorkItem)
+    WITH wi2, sim_wi2
+    ORDER BY sim_wi2.similarity IS NULL, sim_wi2.similarity DESC
+    RETURN collect(DISTINCT {work_item_id: wi2.work_item_id, title: wi2.title, type: wi2.type, status: wi2.status, similarity: sim_wi2.similarity})[..3] AS related_work_items
+}
+
 RETURN
     inc.title AS incident_title,
     inc.description AS incident_description,
     inc.severity AS incident_severity,
     inc.status AS incident_status,
-    inc.environment AS incident_environment,
-    wi.title AS related_wi_title,
-    wi.work_item_id AS related_wi_id,
+    coalesce(env_inc.name, inc.environment_id) AS incident_environment,
+    related_wi.title AS related_wi_title,
+    related_wi.work_item_id AS related_wi_id,
     related_methods,
     flow_metrics,
-    collect(DISTINCT {id: similar.incident_id, title: similar.title, root_cause: similar.root_cause, resolution: similar.resolution})[..3] AS similar_incidents
+    similar_incidents,
+    related_documents,
+    related_bugs,
+    related_work_items
 LIMIT 1
 """
 
@@ -287,7 +427,7 @@ OPTIONAL MATCH (wi)-[:ASSOCIATED_WITH]->(pr:PullRequest)
 OPTIONAL MATCH (ut:UnitTest)-[:TESTS]->(m)
 OPTIONAL MATCH (m)-[:HAS_FINDING]->(sf:SecurityFinding)
 OPTIONAL MATCH (wi)-[:REFERENCES]->(ds:DocumentSection)
-RETURN
+RETURN DISTINCT
     wi.title AS wi_title, wi.work_item_id AS wi_id,
     pr.title AS pr_title, pr.pr_id AS pr_id,
     c.commit_id AS commit_hash, c.message AS commit_message,

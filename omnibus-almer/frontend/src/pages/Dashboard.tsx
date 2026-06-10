@@ -7,15 +7,18 @@ import LiveGovernanceDemo from '../components/LiveGovernanceDemo'
 export default function Dashboard() {
   const [stats, setStats] = useState<any>(null)
   const [logs, setLogs] = useState<any[]>([])
+  const [agentCount, setAgentCount] = useState<number | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     Promise.all([
       api.getGraphStats().catch(() => ({ nodes: [], relationships: [] })),
       api.getLogs(10).catch(() => ({ records: [] })),
-    ]).then(([graphStats, logsData]) => {
+      api.getAgents().catch(() => [] as any[]),
+    ]).then(([graphStats, logsData, agents]) => {
       setStats(graphStats)
       setLogs(logsData.records || [])
+      setAgentCount(Array.isArray(agents) ? agents.length : 0)
       setLoading(false)
     })
   }, [])
@@ -56,7 +59,7 @@ export default function Dashboard() {
           <h3 className="text-lg font-semibold text-white">ALMEer</h3>
           <p className="text-sm text-omnibus-muted mt-1">Application & Agent Plane</p>
           <div className="mt-4 flex items-center gap-4">
-            <div className="text-2xl font-bold text-indigo-400">11</div>
+            <div className="text-2xl font-bold text-indigo-400">{loading || agentCount === null ? '...' : agentCount}</div>
             <div className="text-xs text-omnibus-muted">Active Agents</div>
           </div>
         </Link>
