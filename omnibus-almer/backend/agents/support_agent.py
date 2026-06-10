@@ -81,5 +81,11 @@ class SupportAgent(BaseAgent):
                 "related_methods": ctx.get("related_methods") or [],
                 "flow_metrics": ctx.get("flow_metrics") or [],
                 "similar_incidents_count": len(ctx.get("similar_incidents") or []),
+                "references": {
+                    "documents": ctx.get("related_documents") or [],
+                    "work_items": ctx.get("related_work_items") or [],
+                    "bugs": ctx.get("related_bugs") or [],
+                    "similar_incidents": ctx.get("similar_incidents") or [],
+                },
             },
         )

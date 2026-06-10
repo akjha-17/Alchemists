@@ -18,20 +18,28 @@ class TestCaseConstructorAgent(BaseAgent):
         return TEST_CASE_SYSTEM
 
     def _build_prompt(self, input_data: dict, graph_context: list[dict]) -> str:
-        ac = []
-        methods = []
-        existing_tests = []
+        ac_text: str | None = None
+        seen_methods: set[str] = set()
+        seen_tests: set[str] = set()
+        methods: list[str] = []
+        existing_tests: list[str] = []
 
         for record in graph_context:
-            if "acceptance_criteria" in record:
-                ac.append(record["acceptance_criteria"])
-            if "method_name" in record:
-                methods.append(f"{record.get('class_name', '')}.{record['method_name']}()")
-            if "test_name" in record:
-                existing_tests.append(record["test_name"])
+            if ac_text is None and record.get("acceptance_criteria"):
+                ac_text = record["acceptance_criteria"]
+            if record.get("method_name"):
+                key = f"{record.get('class_name', '')}.{record['method_name']}"
+                if key not in seen_methods:
+                    seen_methods.add(key)
+                    methods.append(f"{record.get('class_name', '')}.{record['method_name']}()")
+            if record.get("test_name"):
+                key = record["test_name"]
+                if key not in seen_tests:
+                    seen_tests.add(key)
+                    existing_tests.append(record["test_name"])
 
         return TEST_CASE_USER.format(
-            acceptance_criteria="\n".join(ac) or "N/A",
+            acceptance_criteria=ac_text or "N/A",
             methods="\n".join(f"- {m}" for m in methods) or "N/A",
             existing_tests="\n".join(f"- {t}" for t in existing_tests) or "None found.",
         )

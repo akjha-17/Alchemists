@@ -124,6 +124,7 @@ for item in items:
     doc_scores = []
     bug_scores = []
     wit_scores = []
+    inc_scores = []
 
     for doc in docs:
 
@@ -185,6 +186,26 @@ for item in items:
         reverse=True
     )
 
+    for inc in incidents:
+
+        score = cosine_similarity(
+            [item["embedding"]],
+            [inc["embedding"]]
+        )[0][0]
+
+        inc_scores.append(
+            (
+                inc["id"],
+                inc["title"],
+                score
+            )
+        )
+
+    inc_scores.sort(
+        key=lambda x: x[2],
+        reverse=True
+    )
+
     print()
     print("Top Document-Section Matches")
     print()
@@ -221,3 +242,4 @@ for item in items:
     input(
         "\nPress ENTER for next item..."
     )
+

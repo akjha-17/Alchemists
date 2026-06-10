@@ -65,11 +65,24 @@ export default function GraphExplorer() {
 
   return (
     <div className="space-y-8 animate-fade-in">
-      <div>
-        <h1 className="text-3xl font-bold text-white">Knowledge Graph</h1>
-        <p className="text-omnibus-muted mt-1">
-          Omnibus Oracle — the interconnected memory driving all agent intelligence
-        </p>
+      <div className="flex items-start justify-between gap-6">
+        <div>
+          <h1 className="text-3xl font-bold text-white">Knowledge Graph</h1>
+          <p className="text-omnibus-muted mt-1">
+            Omnibus Oracle — the interconnected memory driving all agent intelligence
+          </p>
+        </div>
+        <a
+          href="http://localhost:8000/graphql"
+          target="_blank"
+          rel="noreferrer"
+          className="shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-pink-500/10 border border-pink-500/30 hover:bg-pink-500/20 transition-colors text-xs text-pink-300"
+          title="Open Strawberry GraphQL playground"
+        >
+          <Database className="w-3.5 h-3.5" />
+          <span className="font-mono">/graphql</span>
+          <span className="text-pink-200/70">↗</span>
+        </a>
       </div>
 
       {/* Tabs */}
