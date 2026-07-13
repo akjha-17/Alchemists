@@ -17,9 +17,9 @@ export default function LogsPage() {
   return (
     <div className="space-y-8 animate-fade-in">
       <div>
-        <h1 className="text-3xl font-bold text-white">Audit Trail</h1>
+        <h1 className="text-3xl font-bold text-white">Omnibus Sentinel: Audit Trail</h1>
         <p className="text-omnibus-muted mt-1">
-          Full observability on every agent execution — the differentiator
+          Full observability on every agent execution
         </p>
       </div>
 

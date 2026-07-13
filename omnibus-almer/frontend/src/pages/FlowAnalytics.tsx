@@ -68,9 +68,9 @@ export default function FlowAnalytics() {
     <div className="space-y-8 animate-fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-white">Flow Analytics</h1>
+          <h1 className="text-3xl font-bold text-white">Omnibus Oracle: Flow Analytics</h1>
           <p className="text-omnibus-muted mt-1">
-            Production execution path analysis — fragility detection & anomaly correlation
+            Production execution path analysis - fragility detection & anomaly correlation
           </p>
         </div>
         <div className="flex items-center gap-2">

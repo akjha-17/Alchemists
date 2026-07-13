@@ -67,9 +67,9 @@ export default function GraphExplorer() {
     <div className="space-y-8 animate-fade-in">
       <div className="flex items-start justify-between gap-6">
         <div>
-          <h1 className="text-3xl font-bold text-white">Knowledge Graph</h1>
+          <h1 className="text-3xl font-bold text-white">Omnibus Oracle: Knowledge Graph</h1>
           <p className="text-omnibus-muted mt-1">
-            Omnibus Oracle — the interconnected memory driving all agent intelligence
+             The interconnected memory driving all agent intelligence
           </p>
         </div>
         <a

@@ -97,9 +97,9 @@ export default function PoliciesPage() {
     <div className="space-y-8 animate-fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-white">Governance Engine</h1>
+          <h1 className="text-3xl font-bold text-white">Omnibus Sentinel: Governance Engine</h1>
           <p className="text-omnibus-muted mt-1">
-            OPA/Rego policy evaluation — real governance, not mocked
+            OPA/Rego policy evaluation
           </p>
         </div>
         <button onClick={runTests} disabled={testing} className="btn-primary flex items-center gap-2">
