@@ -16,6 +16,7 @@ class ActionType(str, Enum):
     STORE_DEPLOYMENT_PLAN = "STORE_DEPLOYMENT_PLAN"
     STORE_ANALYSIS = "STORE_ANALYSIS"
     STORE_INVESTIGATION = "STORE_INVESTIGATION"
+    QUERY_GRAPHQL = "QUERY_GRAPHQL"
 
 
 class PolicyResult(str, Enum):
@@ -41,14 +42,17 @@ class PolicyEvaluation(BaseModel):
 class ExecutionRecord(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     agent: str
+    agent_type: str = "internal"
     correlation_id: str
     timestamp: str = Field(default_factory=lambda: datetime.utcnow().isoformat())
     input_data: dict[str, Any] = Field(default_factory=dict)
     cypher_query: str = ""
     query_result: Any = None
+    query_result_summary: str = ""
     prompt: str = ""
     llm_response: str = ""
     tokens: dict[str, int] = Field(default_factory=dict)
+    action_type: str = ""
     action: Optional[Action] = None
     opa_request: Optional[dict[str, Any]] = None
     policy_evaluation: Optional[PolicyEvaluation] = None

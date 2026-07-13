@@ -327,23 +327,61 @@ export default function LogsPage() {
                 onClick={() => setExpanded(expanded === log.id ? null : log.id)}
                 className="w-full p-4 flex items-center gap-4 hover:bg-white/5 transition-colors"
               >
+                {(() => {
+                  const executionResult = String(log.execution_result || '').toUpperCase()
+                  const isSuccess =
+                    executionResult === 'SUCCESS' ||
+                    executionResult === 'STORED' ||
+                    executionResult.startsWith('EXECUTED_EXTERNAL') ||
+                    log.policy_result === 'ALLOW'
+                  const isFailure =
+                    executionResult === 'ERROR' ||
+                    executionResult === 'FAILED' ||
+                    executionResult.startsWith('ERROR:') ||
+                    executionResult.startsWith('DENIED') ||
+                    log.policy_result === 'DENY'
+                  const iconToneClass = isSuccess
+                    ? 'bg-emerald-500/10'
+                    : isFailure
+                      ? 'bg-red-500/10'
+                      : 'bg-gray-500/10'
+                  return (
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                  log.policy_result === 'ALLOW' ? 'bg-emerald-500/10' : log.policy_result === 'DENY' ? 'bg-red-500/10' : 'bg-gray-500/10'
+                  iconToneClass
                 }`}>
-                  {log.policy_result === 'ALLOW' ? (
+                  {isSuccess ? (
                     <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                  ) : (
+                  ) : isFailure ? (
                     <XCircle className="w-5 h-5 text-red-400" />
+                  ) : (
+                    <Clock className="w-5 h-5 text-omnibus-muted" />
                   )}
                 </div>
+                  )
+                })()}
                 <div className="flex-1 text-left min-w-0">
-                  <div className="text-sm font-medium text-white">{log.agent}</div>
+                  <div className="text-sm font-medium text-white flex items-center gap-2">
+                    <span>{String(log.agent_type || '').toLowerCase() === 'external' ? 'External Agent' : (log.agent || 'N/A')}</span>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide border ${
+                      String(log.agent_type || '').toLowerCase() === 'external'
+                        ? 'text-amber-300 bg-amber-500/10 border-amber-500/30'
+                        : 'text-cyan-300 bg-cyan-500/10 border-cyan-500/30'
+                    }`}>
+                      {String(log.agent_type || '').toLowerCase() === 'external' ? 'external' : 'internal'}
+                    </span>
+                  </div>
                   <div className="text-xs text-omnibus-muted truncate">{log.action_type} • {log.correlation_id?.slice(0, 8)}</div>
                 </div>
                 <div className="flex items-center gap-4">
                   <span className="text-xs font-mono text-omnibus-muted">{log.duration_ms}ms</span>
-                  <span className={log.policy_result === 'ALLOW' ? 'badge-success' : 'badge-danger'}>
-                    {log.policy_result || 'PENDING'}
+                  <span className={
+                    log.policy_result === 'ALLOW'
+                      ? 'badge-success'
+                      : log.policy_result === 'DENY'
+                        ? 'badge-danger'
+                        : 'px-2 py-0.5 rounded-full text-xs font-semibold border text-omnibus-muted border-omnibus-border/40 bg-omnibus-bg/40'
+                  }>
+                    {log.policy_result || 'N/A'}
                   </span>
                   <span className="text-xs text-omnibus-muted">{log.timestamp?.slice(0, 19)}</span>
                   {expanded === log.id ? <ChevronUp className="w-4 h-4 text-omnibus-muted" /> : <ChevronDown className="w-4 h-4 text-omnibus-muted" />}

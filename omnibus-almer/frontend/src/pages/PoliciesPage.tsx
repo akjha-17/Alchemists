@@ -4,6 +4,7 @@ import {
   Play,
   CheckCircle2,
   XCircle,
+  X,
   Loader2,
   ChevronDown,
   ChevronRight,
@@ -131,6 +132,11 @@ const actionCatalog: ActionCatalogItem[] = [
       { name: 'omnibus/actions', rationale: 'Controls write permissions for incident knowledge artifacts.' },
     ],
   },
+  {
+    actionType: 'QUERY_GRAPHQL',
+    description: 'Queries Omnibus Oracle knowledge graph through GraphQL read APIs.',
+    applicablePolicySets: [],
+  },
 ]
 
 const getInitialActions = (): ActionCatalogItem[] => {
@@ -145,7 +151,14 @@ const getInitialActions = (): ActionCatalogItem[] => {
       return actionCatalog
     }
 
-    return parsed as ActionCatalogItem[]
+    const parsedActions = parsed as ActionCatalogItem[]
+    const merged = [...parsedActions]
+    actionCatalog.forEach((catalogAction) => {
+      if (!merged.some((a) => a.actionType === catalogAction.actionType)) {
+        merged.push(catalogAction)
+      }
+    })
+    return merged
   } catch {
     return actionCatalog
   }
@@ -541,6 +554,11 @@ export default function PoliciesPage() {
                     </button>
                   </div>
                   <div className="space-y-3">
+                    {action.applicablePolicySets.length === 0 && (
+                      <div className="text-xs text-omnibus-muted p-3 rounded-lg bg-omnibus-bg/30 border border-omnibus-border/20">
+                        No policy sets applied.
+                      </div>
+                    )}
                     {action.applicablePolicySets.map((policySet) => (
                       <div key={`${action.actionType}-${policySet.name}`} className="p-3 rounded-lg bg-omnibus-bg/40 border border-omnibus-border/20 flex items-start gap-3">
                         <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0">
@@ -592,7 +610,7 @@ export default function PoliciesPage() {
                   className="p-1.5 rounded-lg hover:bg-white/10 text-omnibus-muted hover:text-white transition-colors"
                   aria-label="Close"
                 >
-                  <XCircle className="w-4 h-4" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 

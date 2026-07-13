@@ -15,16 +15,17 @@ class AuditService:
         record_dict = {
             "id": record.id,
             "agent": record.agent,
+            "agent_type": record.agent_type,
             "correlation_id": record.correlation_id,
             "timestamp": record.timestamp,
             "input_data": json.dumps(record.input_data),
             "cypher_query": record.cypher_query or "",
-            "query_result_summary": f"{len(record.query_result or [])} records returned",
+            "query_result_summary": record.query_result_summary or f"{len(record.query_result or [])} records returned",
             "prompt": (record.prompt or "")[:5000],
             "llm_response": (record.llm_response or "")[:5000],
             "tokens_input": record.tokens.get("input", 0) if record.tokens else 0,
             "tokens_output": record.tokens.get("output", 0) if record.tokens else 0,
-            "action_type": record.action.action_type if record.action else "",
+            "action_type": record.action.action_type if record.action else (record.action_type or ""),
             "action_payload": json.dumps(record.action.payload) if record.action else "{}",
             "opa_request": json.dumps(record.opa_request) if record.opa_request else "{}",
             "policy_name": record.policy_evaluation.policy if record.policy_evaluation else "",
@@ -45,6 +46,7 @@ class AuditService:
             CREATE (ae:AgentExecution {
                 execution_id: $id,
                 agent_name: $agent,
+                agent_type: $agent_type,
                 correlation_id: $correlation_id,
                 timestamp: $timestamp,
                 input_data: $input_data,
@@ -79,6 +81,7 @@ class AuditService:
                 query = """
                 MATCH (ae:AgentExecution)
                 RETURN ae.execution_id AS id, ae.agent_name AS agent,
+                      ae.agent_type AS agent_type,
                        ae.correlation_id AS correlation_id,
                        ae.timestamp AS timestamp, ae.input_data AS input_data,
                        ae.cypher_query AS cypher_query,
@@ -112,6 +115,7 @@ class AuditService:
                 query = """
                 MATCH (ae:AgentExecution {execution_id: $id})
                 RETURN ae.execution_id AS id, ae.agent_name AS agent,
+                      ae.agent_type AS agent_type,
                        ae.correlation_id AS correlation_id,
                        ae.timestamp AS timestamp, ae.input_data AS input_data,
                        ae.cypher_query AS cypher_query,
