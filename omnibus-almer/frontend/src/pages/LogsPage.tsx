@@ -361,7 +361,7 @@ export default function LogsPage() {
                 })()}
                 <div className="flex-1 text-left min-w-0">
                   <div className="text-sm font-medium text-white flex items-center gap-2">
-                    <span>{String(log.agent_type || '').toLowerCase() === 'external' ? 'External Agent' : (log.agent || 'N/A')}</span>
+                    <span>{log.agent || (String(log.agent_type || '').toLowerCase() === 'external' ? 'External Agent' : 'N/A')}</span>
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide border ${
                       String(log.agent_type || '').toLowerCase() === 'external'
                         ? 'text-amber-300 bg-amber-500/10 border-amber-500/30'

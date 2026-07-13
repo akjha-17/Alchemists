@@ -6,6 +6,7 @@ from api.agent_registry import router as registry_router
 from api.logs import router as logs_router
 from api.policies import router as policies_router
 from api.graph import router as graph_router
+from api.actions import router as actions_router
 from graphql_api import graphql_router
 from contextlib import asynccontextmanager
 from integrations.opa import opa_client
@@ -115,6 +116,7 @@ app.include_router(registry_router)
 app.include_router(logs_router)
 app.include_router(policies_router)
 app.include_router(graph_router)
+app.include_router(actions_router)
 
 # GraphQL consumer API — POST /graphql with GraphiQL IDE for local dev.
 app.include_router(graphql_router, prefix="", tags=["graphql"])

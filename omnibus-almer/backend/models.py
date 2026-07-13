@@ -75,3 +75,21 @@ class AgentResponse(BaseModel):
     execution_result: str = ""
     execution_record_id: str = ""
     error: str = ""
+
+
+class ExternalActionRequest(BaseModel):
+    agent_name: str = Field(..., min_length=1, max_length=120)
+    action_type: ActionType
+    payload: dict[str, Any]
+    metadata: dict[str, Any] = Field(default_factory=dict)
+    correlation_id: Optional[str] = None
+
+
+class ExternalActionResponse(BaseModel):
+    success: bool
+    correlation_id: str
+    action_type: str
+    policy_evaluation: Optional[PolicyEvaluation] = None
+    execution_result: str = ""
+    execution_record_id: str = ""
+    error: str = ""
