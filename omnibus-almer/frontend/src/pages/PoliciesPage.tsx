@@ -175,7 +175,7 @@ export default function PoliciesPage() {
   const [policyPopupAction, setPolicyPopupAction] = useState<string | null>(null)
   const [newPolicySetName, setNewPolicySetName] = useState('')
   const [newPolicyRationale, setNewPolicyRationale] = useState('')
-  const [tab, setTab] = useState<PoliciesTab>('policies')
+  const [tab, setTab] = useState<PoliciesTab>('actions')
   const [policyInputs, setPolicyInputs] = useState<Record<string, any>>({})
   const [policyResult, setPolicyResult] = useState<Record<string, any>>({})
   const [evaluating, setEvaluating] = useState<string | null>(null)
@@ -329,7 +329,7 @@ export default function PoliciesPage() {
       </div>
 
       <div className="flex gap-2 border-b border-omnibus-border/30 pb-2">
-        {(['policies', 'actions'] as const).map((t) => (
+        {(['actions', 'policies'] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}

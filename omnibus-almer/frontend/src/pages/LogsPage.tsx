@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Clock, CheckCircle2, XCircle, ChevronDown, ChevronUp, Database, Brain, Shield, Zap, Loader2, X } from 'lucide-react'
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts'
 import { api } from '../lib/api'
@@ -13,6 +14,9 @@ const OUTCOME_COLORS: Record<string, string> = {
 }
 
 export default function LogsPage() {
+  const [searchParams] = useSearchParams()
+  const initialTabParam = searchParams.get('tab')
+  const initialTab: LogsTab = initialTabParam === 'logs' ? 'logs' : 'analytics'
   const [logs, setLogs] = useState<any[]>([])
   const [agents, setAgents] = useState<{ name: string; displayName: string }[]>([])
   const [agentStats, setAgentStats] = useState<any[]>([])
@@ -22,7 +26,7 @@ export default function LogsPage() {
   const [selectedLogId, setSelectedLogId] = useState<string | null>(null)
   const [selectedLogDetail, setSelectedLogDetail] = useState<any | null>(null)
   const [loading, setLoading] = useState(true)
-  const [tab, setTab] = useState<LogsTab>('analytics')
+  const [tab, setTab] = useState<LogsTab>(initialTab)
 
   useEffect(() => {
     api.getLogs(50).then((data) => {
@@ -98,6 +102,13 @@ export default function LogsPage() {
   )
 
   const totalRuns = agentAnalyticsRows.reduce((sum, row) => sum + row.runs, 0)
+  const totalExternalActionsRuns = agentAnalyticsRows
+    .filter((row) => row.agentKey === 'External (Actions)')
+    .reduce((sum, row) => sum + row.runs, 0)
+  const totalExternalGraphqlRuns = agentAnalyticsRows
+    .filter((row) => row.agentKey === 'External (GraphQL)')
+    .reduce((sum, row) => sum + row.runs, 0)
+  const totalAlmerAgentRuns = totalRuns - totalExternalActionsRuns - totalExternalGraphqlRuns
   const otherCount = Math.max(totalRuns - outcomeSummary.allow - outcomeSummary.deny, 0)
 
   const policyOutcomeData = [
@@ -187,6 +198,25 @@ export default function LogsPage() {
 
       {tab === 'analytics' && (
         <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div className="glass-card p-4">
+              <div className="text-sm text-omnibus-muted">Total Agent Runs</div>
+              <div className="text-2xl font-bold text-white mt-1">{totalRuns.toLocaleString()}</div>
+            </div>
+            <div className="glass-card p-4">
+              <div className="text-sm text-omnibus-muted">Total ALMer Agent Runs</div>
+              <div className="text-2xl font-bold text-cyan-400 mt-1">{totalAlmerAgentRuns.toLocaleString()}</div>
+            </div>
+            <div className="glass-card p-4">
+              <div className="text-sm text-omnibus-muted">Total External (Actions) Runs</div>
+              <div className="text-2xl font-bold text-amber-400 mt-1">{totalExternalActionsRuns.toLocaleString()}</div>
+            </div>
+            <div className="glass-card p-4">
+              <div className="text-sm text-omnibus-muted">Total External (GraphQL) Runs</div>
+              <div className="text-2xl font-bold text-violet-400 mt-1">{totalExternalGraphqlRuns.toLocaleString()}</div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="glass-card p-6">
               <h3 className="text-lg font-semibold text-white mb-4">ALMer Agent Run Distribution</h3>
