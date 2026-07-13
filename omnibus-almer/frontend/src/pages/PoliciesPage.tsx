@@ -154,6 +154,7 @@ const getInitialActions = (): ActionCatalogItem[] => {
 export default function PoliciesPage() {
   const [policies, setPolicies] = useState<any[]>([])
   const [actions, setActions] = useState<ActionCatalogItem[]>(() => getInitialActions())
+  const [agents, setAgents] = useState<{ name: string; displayName: string }[]>([])
   const [testResults, setTestResults] = useState<any[]>([])
   const [testing, setTesting] = useState(false)
   const [expandedPolicy, setExpandedPolicy] = useState<string | null>(null)
@@ -168,6 +169,15 @@ export default function PoliciesPage() {
 
   useEffect(() => {
     api.getPolicies().then((data) => setPolicies(data.policies || []))
+    api.getAgents()
+      .then((data) => {
+        const mapped = (data || []).map((agent: any) => ({
+          name: agent.name,
+          displayName: agent.display_name || agent.displayName || agent.name,
+        }))
+        setAgents(mapped)
+      })
+      .catch(() => setAgents([]))
   }, [])
 
   useEffect(() => {
@@ -242,6 +252,7 @@ export default function PoliciesPage() {
   const selectedPopupActionPolicyNames = selectedPopupAction?.applicablePolicySets.map((set) => set.name) || []
   const modalCandidateOptions = availablePolicySetOptions.filter((name) => !selectedPopupActionPolicyNames.includes(name))
   const canSaveNewPolicySet = Boolean(newPolicySetName) && Boolean(newPolicyRationale.trim())
+  const actionTypeOptions = Array.from(new Set(actions.map((action) => action.actionType))).sort()
 
   const openAddPolicyPopup = (actionType: string) => {
     setPolicyPopupAction(actionType)
@@ -323,9 +334,12 @@ export default function PoliciesPage() {
       {tab === 'policies' && (
         <>
           {/* Policy Cards — clickable to expand */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {policies.map((policy) => (
-              <div key={policy.name} className="glass-card overflow-hidden">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            {policies.map((policy) => {
+              const ownershipLabel = policy.ownership || 'Owner'
+              const requirementLabel = policy.requirement || 'Optional'
+              return (
+              <div key={policy.name} className="glass-card overflow-hidden self-start">
                 {/* Header — clickable */}
                 <div
                   className="p-6 cursor-pointer hover:bg-white/[0.02] transition-colors"
@@ -346,11 +360,12 @@ export default function PoliciesPage() {
                     )}
                   </div>
                   <div className="flex gap-2 mt-3">
-                    {policy.rules?.map((rule: string) => (
-                      <code key={rule} className="text-xs px-2 py-1 bg-omnibus-bg/50 rounded text-omnibus-accent font-mono">
-                        {rule}
-                      </code>
-                    ))}
+                    <code className="text-sm px-3 py-1.5 bg-omnibus-bg/70 border border-omnibus-border/60 rounded-lg text-omnibus-accent font-mono font-medium">
+                      {ownershipLabel}
+                    </code>
+                    <code className="text-sm px-3 py-1.5 bg-omnibus-bg/70 border border-omnibus-border/60 rounded-lg text-omnibus-accent font-mono font-medium">
+                      {requirementLabel}
+                    </code>
                   </div>
                 </div>
 
@@ -373,6 +388,28 @@ export default function PoliciesPage() {
                             >
                               <option value="true">true</option>
                               <option value="false">false</option>
+                            </select>
+                          ) : field.key === 'source_agent' ? (
+                            <select
+                              className="flex-1 px-3 py-1.5 rounded-lg bg-omnibus-bg/60 border border-omnibus-border/40 text-white text-xs"
+                              value={policyInputs[policy.name]?.[field.key] ?? field.default}
+                              onChange={(e) => updatePolicyInput(policy.name, field.key, e.target.value)}
+                            >
+                              <option value="" disabled>Select agent</option>
+                              {agents.map((agent) => (
+                                <option key={agent.name} value={agent.name}>{agent.displayName}</option>
+                              ))}
+                            </select>
+                          ) : field.key === 'action_type' ? (
+                            <select
+                              className="flex-1 px-3 py-1.5 rounded-lg bg-omnibus-bg/60 border border-omnibus-border/40 text-white text-xs"
+                              value={policyInputs[policy.name]?.[field.key] ?? field.default}
+                              onChange={(e) => updatePolicyInput(policy.name, field.key, e.target.value)}
+                            >
+                              <option value="" disabled>Select action type</option>
+                              {actionTypeOptions.map((actionType) => (
+                                <option key={actionType} value={actionType}>{actionType}</option>
+                              ))}
                             </select>
                           ) : field.type === 'number' ? (
                             <input
@@ -425,7 +462,7 @@ export default function PoliciesPage() {
                   </div>
                 )}
               </div>
-            ))}
+            )})}
           </div>
 
           {/* Test Results */}
