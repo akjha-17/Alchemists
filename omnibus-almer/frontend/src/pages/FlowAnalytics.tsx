@@ -215,12 +215,17 @@ export default function FlowAnalytics() {
           </h3>
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
-              <Pie data={distributionData} cx="50%" cy="50%" innerRadius={60} outerRadius={110} dataKey="value" label={({ name }) => name}>
+              <Pie data={distributionData} cx="50%" cy="50%" innerRadius={60} outerRadius={110} dataKey="value" labelLine label={({ name }) => name}>
                 {distributionData.map((_, index) => (
                   <Cell key={index} fill={COLORS[index % COLORS.length]} />
                 ))}
               </Pie>
-              <Tooltip contentStyle={{ background: '#1a2235', border: '1px solid #2a3a52', borderRadius: '12px', color: '#e2e8f0' }} />
+              <Tooltip
+                contentStyle={{ background: '#1a2235', border: '1px solid #2a3a52', borderRadius: '12px' }}
+                itemStyle={{ color: '#ffffff' }}
+                labelStyle={{ color: '#ffffff' }}
+                formatter={(value: any, _name: any, item: any) => [value, item?.payload?.name || 'Flow']}
+              />
             </PieChart>
           </ResponsiveContainer>
         </div>

@@ -50,6 +50,7 @@ class ExecutionRecord(BaseModel):
     llm_response: str = ""
     tokens: dict[str, int] = Field(default_factory=dict)
     action: Optional[Action] = None
+    opa_request: Optional[dict[str, Any]] = None
     policy_evaluation: Optional[PolicyEvaluation] = None
     execution_result: str = "PENDING"
     duration_ms: int = 0

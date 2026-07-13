@@ -25,7 +25,8 @@ class AuditService:
             "tokens_input": record.tokens.get("input", 0) if record.tokens else 0,
             "tokens_output": record.tokens.get("output", 0) if record.tokens else 0,
             "action_type": record.action.action_type if record.action else "",
-            "action_payload": json.dumps(record.action.payload)[:2000] if record.action else "{}",
+            "action_payload": json.dumps(record.action.payload) if record.action else "{}",
+            "opa_request": json.dumps(record.opa_request) if record.opa_request else "{}",
             "policy_name": record.policy_evaluation.policy if record.policy_evaluation else "",
             "policy_result": record.policy_evaluation.result if record.policy_evaluation else "",
             "policy_reason": record.policy_evaluation.reason if record.policy_evaluation else "",
@@ -55,6 +56,7 @@ class AuditService:
                 tokens_output: $tokens_output,
                 action_type: $action_type,
                 action_payload: $action_payload,
+                opa_request: $opa_request,
                 policy_name: $policy_name,
                 policy_result: $policy_result,
                 policy_reason: $policy_reason,
@@ -87,6 +89,7 @@ class AuditService:
                        ae.tokens_output AS tokens_output,
                        ae.action_type AS action_type,
                        ae.action_payload AS action_payload,
+                       ae.opa_request AS opa_request,
                        ae.policy_name AS policy_name,
                        ae.policy_result AS policy_result,
                        ae.policy_reason AS policy_reason,
@@ -119,6 +122,7 @@ class AuditService:
                        ae.tokens_output AS tokens_output,
                        ae.action_type AS action_type,
                        ae.action_payload AS action_payload,
+                       ae.opa_request AS opa_request,
                        ae.policy_name AS policy_name,
                        ae.policy_result AS policy_result,
                        ae.policy_reason AS policy_reason,
@@ -144,6 +148,8 @@ class AuditService:
                 RETURN ae.agent_name AS agent,
                        count(*) AS total_executions,
                        avg(ae.duration_ms) AS avg_duration_ms,
+                       sum(coalesce(ae.tokens_input, 0)) AS total_tokens_input,
+                       sum(coalesce(ae.tokens_output, 0)) AS total_tokens_output,
                        sum(CASE WHEN ae.policy_result = 'ALLOW' THEN 1 ELSE 0 END) AS allowed,
                        sum(CASE WHEN ae.policy_result = 'DENY' THEN 1 ELSE 0 END) AS denied
                 ORDER BY total_executions DESC
@@ -156,9 +162,19 @@ class AuditService:
         for r in self._records:
             agent = r.get("agent", "unknown")
             if agent not in stats:
-                stats[agent] = {"agent": agent, "total_executions": 0, "allowed": 0, "denied": 0, "total_duration": 0}
+                stats[agent] = {
+                    "agent": agent,
+                    "total_executions": 0,
+                    "allowed": 0,
+                    "denied": 0,
+                    "total_duration": 0,
+                    "total_tokens_input": 0,
+                    "total_tokens_output": 0,
+                }
             stats[agent]["total_executions"] += 1
             stats[agent]["total_duration"] += r.get("duration_ms", 0)
+            stats[agent]["total_tokens_input"] += r.get("tokens_input", 0) or 0
+            stats[agent]["total_tokens_output"] += r.get("tokens_output", 0) or 0
             if r.get("policy_result") == "ALLOW":
                 stats[agent]["allowed"] += 1
             elif r.get("policy_result") == "DENY":

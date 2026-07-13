@@ -20,6 +20,7 @@ export const api = {
 
   // Logs
   getLogs: (limit = 50) => fetchApi<any>(`/api/logs/?limit=${limit}`),
+  getLogStats: () => fetchApi<any[]>('/api/logs/stats'),
   getLog: (id: string) => fetchApi<any>(`/api/logs/${id}`),
 
   // Policies
