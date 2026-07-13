@@ -149,7 +149,13 @@ class AuditService:
             try:
                 query = """
                 MATCH (ae:AgentExecution)
-                RETURN ae.agent_name AS agent,
+                WITH CASE
+                       WHEN toLower(coalesce(ae.agent_type, 'internal')) = 'external' AND ae.action_type = 'QUERY_GRAPHQL' THEN 'External (GraphQL)'
+                       WHEN toLower(coalesce(ae.agent_type, 'internal')) = 'external' THEN 'External (Actions)'
+                       ELSE ae.agent_name
+                     END AS agent_bucket,
+                     ae
+                RETURN agent_bucket AS agent,
                        count(*) AS total_executions,
                        avg(ae.duration_ms) AS avg_duration_ms,
                        sum(coalesce(ae.tokens_input, 0)) AS total_tokens_input,
@@ -164,7 +170,13 @@ class AuditService:
         # Fallback to in-memory stats
         stats: dict[str, dict] = {}
         for r in self._records:
-            agent = r.get("agent", "unknown")
+            is_external = str(r.get("agent_type", "internal")).lower() == "external"
+            if is_external and r.get("action_type") == "QUERY_GRAPHQL":
+                agent = "External (GraphQL)"
+            elif is_external:
+                agent = "External (Actions)"
+            else:
+                agent = r.get("agent", "unknown")
             if agent not in stats:
                 stats[agent] = {
                     "agent": agent,
