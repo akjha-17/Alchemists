@@ -15,9 +15,9 @@ class Settings:
     AZURE_OPENAI_ENDPOINT: str = os.getenv("AZURE_OPENAI_ENDPOINT", "")
     AZURE_OPENAI_DEPLOYMENT: str = os.getenv("AZURE_OPENAI_DEPLOYMENT", "")
     AZURE_OPENAI_API_VERSION: str = os.getenv("AZURE_OPENAI_API_VERSION", "2024-12-01-preview")
-    ADO_ORG_URL: str = os.getenv("ADO_ORG_URL", "https://dev.azure.com/omnibus-demo")
+    ADO_ORG_URL: str = os.getenv("ADO_ORG_URL", "https://dev.azure.com/GroupSandbox")
     ADO_PAT: str = os.getenv("ADO_PAT", "")
-    ADO_PROJECT: str = os.getenv("ADO_PROJECT", "OmnibusDemo")
+    ADO_PROJECT: str = os.getenv("ADO_PROJECT", "eLIMS-FGS")
 
 
 settings = Settings()

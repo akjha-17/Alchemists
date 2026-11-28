@@ -1,7 +1,11 @@
 from agents.base_agent import BaseAgent
-from models import Action, ActionType
+from models import Action, ActionType, AgentResponse, ExecutionRecord
 from data.cypher_queries import WI_CONSTRUCTOR_QUERY
 from data.prompt_templates import WI_CONSTRUCTOR_SYSTEM, WI_CONSTRUCTOR_USER
+import uuid
+import time
+import json
+import re
 
 
 WI_SECURITY_ISSUE_QUERY = """
@@ -108,10 +112,13 @@ class WIConstructorAgent(BaseAgent):
 {doc_context or 'No related documentation found.'}
 
 ## Instructions
-Analyse this transcript and produce a flat list of implementation-ready Work Items
-(Epic / Feature / User Story / Task / Bug). Every item MUST include
-work_item_type, title, description, acceptance_criteria, priority, keywords,
-and evidence (a direct quote from the transcript)."""
+Analyse this transcript and produce a JSON array of implementation-ready Work Items.
+Return ONLY a valid JSON array — no markdown fences, no other text.
+Each item MUST include these exact keys:
+  work_item_type (Epic | Feature | User Story | Task | Bug),
+  title, description, acceptance_criteria, priority, keywords (array of strings), evidence.
+Example structure:
+[{{"work_item_type": "Epic", "title": "...", "description": "...", "acceptance_criteria": "...", "priority": "High", "keywords": [], "evidence": "..."}}]"""
 
     def _build_security_prompt(self, input_data: dict, graph_context: list[dict]) -> str:
         seen_findings: set[str] = set()
@@ -200,15 +207,190 @@ work_item_type, title, description, acceptance_criteria, priority, keywords,
 evidence (the flow + exception data above), and related_documents.
 Cover exception handling, timeout/retry, circuit breakers, and monitoring as separate WIs where appropriate."""
 
+    # ------------------------------------------------------------------
+    # Multi-item parser — handles JSON array and the numbered text format
+    # ------------------------------------------------------------------
+    _ADO_TYPE_MAP = {
+        "user story": "Product Backlog Item",
+        "pbi": "Product Backlog Item",
+        "product backlog item": "Product Backlog Item",
+        "feature": "Feature",
+        "epic": "Epic",
+        "bug": "Bug",
+        "task": "Task",
+    }
+
+    def _parse_work_items(self, llm_response: str) -> list[dict]:
+        """Parse LLM output into a list of work item dicts (JSON or numbered text)."""
+        # 1. Try JSON array
+        try:
+            json_match = re.search(r'\[\s*\{[\s\S]+?\}\s*\]', llm_response)
+            raw = json_match.group(0) if json_match else llm_response.strip()
+            items = json.loads(raw)
+            if isinstance(items, dict):
+                items = [items]
+            resolved = []
+            for it in items:
+                raw_type = it.get("work_item_type", "Product Backlog Item")
+                it["work_item_type"] = self._ADO_TYPE_MAP.get(raw_type.lower(), raw_type)
+                resolved.append(it)
+            return resolved
+        except Exception:
+            pass
+
+        # 2. Fall back: parse the numbered `field: value` text format
+        items = []
+        blocks = re.split(r'(?m)^\d+\.\s+work_item_type:', llm_response)
+        for block in blocks[1:]:
+            def _field(name: str) -> str:
+                m = re.search(
+                    rf'(?mi)^{re.escape(name)}:\s*\n?(.*?)(?=\n[a-zA-Z_]+:|\Z)',
+                    block, re.DOTALL
+                )
+                return m.group(1).strip() if m else ""
+
+            raw_type = block.split('\n')[0].strip()
+            items.append({
+                "work_item_type": self._ADO_TYPE_MAP.get(raw_type.lower(), "Product Backlog Item"),
+                "title": _field("title"),
+                "description": _field("description"),
+                "acceptance_criteria": _field("acceptance_criteria"),
+                "priority": _field("priority"),
+            })
+
+        return items or [{"work_item_type": "Product Backlog Item",
+                         "title": "Work Item from Transcript",
+                         "description": llm_response[:500]}]
+
+    # ------------------------------------------------------------------
+    # Override execute for transcript mode — creates ALL items in ADO
+    # ------------------------------------------------------------------
+    async def execute(self, input_data: dict, correlation_id: str = None) -> AgentResponse:
+        if input_data.get("mode") != "transcript":
+            return await super().execute(input_data, correlation_id)
+
+        from core.graph_service import graph_service
+        from core.llm_service import llm_service
+        from core.audit_service import audit_service
+        from integrations.azure_devops import AzureDevOpsClient
+
+        corr_id = correlation_id or str(uuid.uuid4())
+        start = time.time()
+        record = ExecutionRecord(
+            agent=self.agent_name,
+            correlation_id=corr_id,
+            input_data=input_data,
+        )
+
+        try:
+            # Graph context
+            graph_context = graph_service.execute_query(
+                self._get_cypher_query(input_data),
+                self._get_query_params(input_data),
+            )
+
+            # LLM
+            prompt = self._build_prompt(input_data, graph_context)
+            record.prompt = prompt
+            llm_result = await llm_service.generate(
+                system_prompt=self._get_system_prompt(),
+                user_prompt=prompt,
+            )
+            llm_response = llm_result["response"]
+            record.llm_response = llm_response
+            record.tokens = llm_result["tokens"]
+
+            # Parse ALL work items
+            items = self._parse_work_items(llm_response)
+
+            # Create each one in ADO
+            ado = AzureDevOpsClient()
+            created_ids: list[str] = []
+            errors: list[str] = []
+            for item in items:
+                result = await ado.create_work_item(
+                    wi_type=item.get("work_item_type", "Product Backlog Item"),
+                    title=item.get("title", "Work Item")[:255],
+                    description=item.get("description", ""),
+                    acceptance_criteria=item.get("acceptance_criteria", ""),
+                )
+                if result.get("id") and str(result["id"]) != "MOCK-WI-999":
+                    created_ids.append(f"#{result['id']} ({item.get('work_item_type')}: {item.get('title','')[:60]})")
+                elif result.get("error"):
+                    errors.append(str(result["error"])[:120])
+
+            exec_result = (
+                f"ADO_CREATED {len(created_ids)}/{len(items)} items: " + ", ".join(created_ids)
+                if created_ids else f"ADO_ERROR: {'; '.join(errors)}"
+            )
+            record.execution_result = exec_result
+            record.duration_ms = int((time.time() - start) * 1000)
+            audit_service.store_execution_record(record)
+
+            return AgentResponse(
+                success=True,
+                agent=self.agent_name,
+                correlation_id=corr_id,
+                result=llm_response,
+                execution_result=exec_result,
+                execution_record_id=record.id,
+            )
+
+        except Exception as e:
+            record.execution_result = f"ERROR: {e}"
+            record.duration_ms = int((time.time() - start) * 1000)
+            audit_service.store_execution_record(record)
+            return AgentResponse(
+                success=False,
+                agent=self.agent_name,
+                correlation_id=corr_id,
+                error=str(e),
+                execution_record_id=record.id,
+            )
+
     def _create_action(self, input_data: dict, graph_context: list[dict], llm_response: str) -> Action:
+        import json, re
+
+        # Defaults
+        title = (input_data.get("description") or "New Work Item from Agent")[:120]
+        description = ""
+        acceptance_criteria = ""
+        work_item_type = "Product Backlog Item"
+
+        # Try to parse structured JSON produced by the LLM
+        try:
+            json_match = re.search(r'```json\s*([\s\S]+?)\s*```', llm_response)
+            raw = json_match.group(1) if json_match else llm_response
+            parsed = json.loads(raw)
+            if isinstance(parsed, list):
+                parsed = parsed[0]  # take first item when LLM returns a list
+            _type_map = {
+                "user story": "Product Backlog Item",
+                "pbi": "Product Backlog Item",
+                "product backlog item": "Product Backlog Item",
+                "feature": "Feature",
+                "epic": "Epic",
+                "bug": "Bug",
+                "task": "Task",
+            }
+            raw_type = parsed.get("work_item_type", "User Story")
+            work_item_type = _type_map.get(raw_type.lower(), "Product Backlog Item")
+            title = parsed.get("title", title)[:255]
+            description = parsed.get("description", "")
+            acceptance_criteria = parsed.get("acceptance_criteria", "")
+        except Exception:
+            pass  # fall back to defaults above
+
         return Action(
             action_type=ActionType.CREATE_WORK_ITEM,
             source_agent=self.agent_name,
             payload={
+                "work_item_type": work_item_type,
+                "title": title,
+                "description": description,
+                "acceptance_criteria": acceptance_criteria,
                 "content": llm_response,
                 "mode": input_data.get("mode", "description"),
-                "input_description": input_data.get("description", ""),
-                "related_docs": len(graph_context),
             },
             metadata={"trigger": "user_request", "mode": input_data.get("mode", "description")},
         )

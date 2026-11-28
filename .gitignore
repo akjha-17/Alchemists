@@ -580,3 +580,5 @@ packages/react-devtools-fusebox/dist
 packages/react-devtools-inline/dist
 packages/react-devtools-shell/dist
 packages/react-devtools-timeline/dist
+# Local corporate CA bundle (TLS inspection) - machine specific, never commit
+omnibus-almer/backend/.certs/
