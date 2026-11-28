@@ -57,7 +57,8 @@ class BaseAgent(ABC):
             record.action = action
 
             # 5. Dispatch through governance
-            evaluation, exec_result = await action_dispatcher.dispatch(action)
+            evaluation, exec_result, policy_input = await action_dispatcher.dispatch(action)
+            record.opa_request = policy_input
             record.policy_evaluation = evaluation
             record.execution_result = exec_result
 

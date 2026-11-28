@@ -128,7 +128,7 @@ export default function Dashboard() {
       <div className="glass-card p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-white">Recent Agent Executions</h3>
-          <Link to="/logs" className="text-sm text-omnibus-accent hover:text-omnibus-accent-glow transition-colors">
+          <Link to="/logs?tab=logs" className="text-sm text-omnibus-accent hover:text-omnibus-accent-glow transition-colors">
             View all →
           </Link>
         </div>

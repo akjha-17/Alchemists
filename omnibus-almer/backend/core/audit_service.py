@@ -15,17 +15,19 @@ class AuditService:
         record_dict = {
             "id": record.id,
             "agent": record.agent,
+            "agent_type": record.agent_type,
             "correlation_id": record.correlation_id,
             "timestamp": record.timestamp,
             "input_data": json.dumps(record.input_data),
             "cypher_query": record.cypher_query or "",
-            "query_result_summary": f"{len(record.query_result or [])} records returned",
+            "query_result_summary": record.query_result_summary or f"{len(record.query_result or [])} records returned",
             "prompt": (record.prompt or "")[:5000],
             "llm_response": (record.llm_response or "")[:5000],
             "tokens_input": record.tokens.get("input", 0) if record.tokens else 0,
             "tokens_output": record.tokens.get("output", 0) if record.tokens else 0,
-            "action_type": record.action.action_type if record.action else "",
-            "action_payload": json.dumps(record.action.payload)[:2000] if record.action else "{}",
+            "action_type": record.action.action_type if record.action else (record.action_type or ""),
+            "action_payload": json.dumps(record.action.payload) if record.action else "{}",
+            "opa_request": json.dumps(record.opa_request) if record.opa_request else "{}",
             "policy_name": record.policy_evaluation.policy if record.policy_evaluation else "",
             "policy_result": record.policy_evaluation.result if record.policy_evaluation else "",
             "policy_reason": record.policy_evaluation.reason if record.policy_evaluation else "",
@@ -44,6 +46,7 @@ class AuditService:
             CREATE (ae:AgentExecution {
                 execution_id: $id,
                 agent_name: $agent,
+                agent_type: $agent_type,
                 correlation_id: $correlation_id,
                 timestamp: $timestamp,
                 input_data: $input_data,
@@ -55,6 +58,7 @@ class AuditService:
                 tokens_output: $tokens_output,
                 action_type: $action_type,
                 action_payload: $action_payload,
+                opa_request: $opa_request,
                 policy_name: $policy_name,
                 policy_result: $policy_result,
                 policy_reason: $policy_reason,
@@ -77,6 +81,7 @@ class AuditService:
                 query = """
                 MATCH (ae:AgentExecution)
                 RETURN ae.execution_id AS id, ae.agent_name AS agent,
+                      ae.agent_type AS agent_type,
                        ae.correlation_id AS correlation_id,
                        ae.timestamp AS timestamp, ae.input_data AS input_data,
                        ae.cypher_query AS cypher_query,
@@ -87,6 +92,7 @@ class AuditService:
                        ae.tokens_output AS tokens_output,
                        ae.action_type AS action_type,
                        ae.action_payload AS action_payload,
+                       ae.opa_request AS opa_request,
                        ae.policy_name AS policy_name,
                        ae.policy_result AS policy_result,
                        ae.policy_reason AS policy_reason,
@@ -109,6 +115,7 @@ class AuditService:
                 query = """
                 MATCH (ae:AgentExecution {execution_id: $id})
                 RETURN ae.execution_id AS id, ae.agent_name AS agent,
+                      ae.agent_type AS agent_type,
                        ae.correlation_id AS correlation_id,
                        ae.timestamp AS timestamp, ae.input_data AS input_data,
                        ae.cypher_query AS cypher_query,
@@ -119,6 +126,7 @@ class AuditService:
                        ae.tokens_output AS tokens_output,
                        ae.action_type AS action_type,
                        ae.action_payload AS action_payload,
+                       ae.opa_request AS opa_request,
                        ae.policy_name AS policy_name,
                        ae.policy_result AS policy_result,
                        ae.policy_reason AS policy_reason,
@@ -141,9 +149,17 @@ class AuditService:
             try:
                 query = """
                 MATCH (ae:AgentExecution)
-                RETURN ae.agent_name AS agent,
+                WITH CASE
+                       WHEN toLower(coalesce(ae.agent_type, 'internal')) = 'external' AND ae.action_type = 'QUERY_GRAPHQL' THEN 'External (GraphQL)'
+                       WHEN toLower(coalesce(ae.agent_type, 'internal')) = 'external' THEN 'External (Actions)'
+                       ELSE ae.agent_name
+                     END AS agent_bucket,
+                     ae
+                RETURN agent_bucket AS agent,
                        count(*) AS total_executions,
                        avg(ae.duration_ms) AS avg_duration_ms,
+                       sum(coalesce(ae.tokens_input, 0)) AS total_tokens_input,
+                       sum(coalesce(ae.tokens_output, 0)) AS total_tokens_output,
                        sum(CASE WHEN ae.policy_result = 'ALLOW' THEN 1 ELSE 0 END) AS allowed,
                        sum(CASE WHEN ae.policy_result = 'DENY' THEN 1 ELSE 0 END) AS denied
                 ORDER BY total_executions DESC
@@ -154,11 +170,27 @@ class AuditService:
         # Fallback to in-memory stats
         stats: dict[str, dict] = {}
         for r in self._records:
-            agent = r.get("agent", "unknown")
+            is_external = str(r.get("agent_type", "internal")).lower() == "external"
+            if is_external and r.get("action_type") == "QUERY_GRAPHQL":
+                agent = "External (GraphQL)"
+            elif is_external:
+                agent = "External (Actions)"
+            else:
+                agent = r.get("agent", "unknown")
             if agent not in stats:
-                stats[agent] = {"agent": agent, "total_executions": 0, "allowed": 0, "denied": 0, "total_duration": 0}
+                stats[agent] = {
+                    "agent": agent,
+                    "total_executions": 0,
+                    "allowed": 0,
+                    "denied": 0,
+                    "total_duration": 0,
+                    "total_tokens_input": 0,
+                    "total_tokens_output": 0,
+                }
             stats[agent]["total_executions"] += 1
             stats[agent]["total_duration"] += r.get("duration_ms", 0)
+            stats[agent]["total_tokens_input"] += r.get("tokens_input", 0) or 0
+            stats[agent]["total_tokens_output"] += r.get("tokens_output", 0) or 0
             if r.get("policy_result") == "ALLOW":
                 stats[agent]["allowed"] += 1
             elif r.get("policy_result") == "DENY":

@@ -11,23 +11,31 @@ async def list_policies():
         "policies": [
             {
                 "name": "omnibus/actions",
-                "description": "General action governance — validates all agent actions before execution",
+                "description": "General action governance - validates all agent actions before execution",
                 "rules": ["allow", "reason"],
+                "ownership": "Publisher: Omnibus-Almer",
+                "requirement": "Mandatory",
             },
             {
                 "name": "omnibus/security",
-                "description": "Security gate — blocks deployment if critical vulnerabilities exist",
+                "description": "Security gate - blocks deployment if critical vulnerabilities exist",
                 "rules": ["allow", "reason"],
+                "ownership": "Publisher: GSC Information Security SOC",
+                "requirement": "Mandatory",
             },
             {
                 "name": "omnibus/testing",
-                "description": "Testing gate — requires minimum test coverage before release",
+                "description": "Testing gate - requires minimum test coverage before release",
                 "rules": ["allow", "reason"],
+                "ownership": "Publisher: Program/App Team",
+                "requirement": "Optional",
             },
             {
                 "name": "omnibus/deployment",
-                "description": "Deployment gate — requires QA approval and security clearance",
+                "description": "Deployment gate - requires QA approval and security clearance",
                 "rules": ["allow", "reason"],
+                "ownership": "Publisher: Program/App Team",
+                "requirement": "Optional",
             },
         ]
     }
@@ -45,27 +53,27 @@ async def test_policy_scenarios():
     """Run predefined policy test scenarios for demo."""
     scenarios = [
         {
-            "name": "Security Gate — Critical Finding",
+            "name": "Security Gate - Critical Finding",
             "policy": "omnibus/security",
             "input": {"critical_vulnerabilities": 2, "action_type": "CREATE_BUG", "source_agent": "SecurityReviewer"},
         },
         {
-            "name": "Security Gate — Clean",
+            "name": "Security Gate - Clean",
             "policy": "omnibus/security",
             "input": {"critical_vulnerabilities": 0, "action_type": "ADD_PR_COMMENT", "source_agent": "SecurityReviewer"},
         },
         {
-            "name": "Testing Gate — Below Threshold",
+            "name": "Testing Gate - Below Threshold",
             "policy": "omnibus/testing",
             "input": {"coverage": 65, "action_type": "STORE_TEST_PLAN", "source_agent": "TestCaseConstructor"},
         },
         {
-            "name": "Deployment Gate — Not Approved",
+            "name": "Deployment Gate - Not Approved",
             "policy": "omnibus/deployment",
             "input": {"qa_approved": False, "security_gate_passed": True, "action_type": "STORE_DEPLOYMENT_PLAN"},
         },
         {
-            "name": "Deployment Gate — Approved",
+            "name": "Deployment Gate - Approved",
             "policy": "omnibus/deployment",
             "input": {"qa_approved": True, "security_gate_passed": True, "action_type": "STORE_DEPLOYMENT_PLAN"},
         },

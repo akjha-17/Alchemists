@@ -68,9 +68,9 @@ export default function FlowAnalytics() {
     <div className="space-y-8 animate-fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-white">Flow Analytics</h1>
+          <h1 className="text-3xl font-bold text-white">Omnibus Oracle: Flow Analytics</h1>
           <p className="text-omnibus-muted mt-1">
-            Production execution path analysis — fragility detection & anomaly correlation
+            Production execution path analysis - fragility detection & anomaly correlation
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -215,12 +215,17 @@ export default function FlowAnalytics() {
           </h3>
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
-              <Pie data={distributionData} cx="50%" cy="50%" innerRadius={60} outerRadius={110} dataKey="value" label={({ name }) => name}>
+              <Pie data={distributionData} cx="50%" cy="50%" innerRadius={60} outerRadius={110} dataKey="value" labelLine label={({ name }) => name}>
                 {distributionData.map((_, index) => (
                   <Cell key={index} fill={COLORS[index % COLORS.length]} />
                 ))}
               </Pie>
-              <Tooltip contentStyle={{ background: '#1a2235', border: '1px solid #2a3a52', borderRadius: '12px', color: '#e2e8f0' }} />
+              <Tooltip
+                contentStyle={{ background: '#1a2235', border: '1px solid #2a3a52', borderRadius: '12px' }}
+                itemStyle={{ color: '#ffffff' }}
+                labelStyle={{ color: '#ffffff' }}
+                formatter={(value: any, _name: any, item: any) => [value, item?.payload?.name || 'Flow']}
+              />
             </PieChart>
           </ResponsiveContainer>
         </div>

@@ -20,7 +20,7 @@ ACTION_POLICY_MAP = {
 
 
 class ActionDispatcher:
-    async def dispatch(self, action: Action) -> tuple[PolicyEvaluation, str]:
+    async def dispatch(self, action: Action) -> tuple[PolicyEvaluation, str, dict]:
         """
         The single enforcement point. Every agent action flows through here.
         Returns (policy_evaluation, execution_result).
@@ -49,7 +49,7 @@ class ActionDispatcher:
         else:
             exec_result = f"DENIED: {evaluation.reason}"
 
-        return evaluation, exec_result
+        return evaluation, exec_result, policy_input
 
     async def _execute_action(self, action: Action) -> str:
         """Route action to appropriate handler."""

@@ -113,6 +113,29 @@ docker run -d `
    run --server --addr :8181 /policies
 ```
 
+### Reload OPA Policies (PowerShell)
+
+```powershell
+Set-Location .\omnibus-almer
+$opaUrl = "http://localhost:8181"
+$policyDir = ".\opa\policies"
+
+Get-ChildItem "$policyDir\*.rego" | ForEach-Object {
+  $policyName = $_.BaseName
+  $policyBody = Get-Content $_.FullName -Raw
+
+  Invoke-RestMethod `
+    -Method Put `
+    -Uri "$opaUrl/v1/policies/$policyName" `
+    -ContentType "text/plain" `
+    -Body $policyBody | Out-Null
+
+  Write-Host "Loaded policy: $policyName"
+}
+
+Write-Host "OPA policies reloaded"
+```
+
 ## External Speaker
 
 ### 6-part agent formula:
