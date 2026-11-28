@@ -243,10 +243,16 @@ Determine the Environment from which the Incident originated.
 
 For each identified Flow retrieve:
 
-* Nearest Hourly FlowMetric prior to Incident creation time
-* Current Daily FlowMetric
+* Most recent FlowMetric prior to Incident creation time
+* Current Monthly FlowMetric
 
-for the Incident Environment.
+Preference Order:
+
+1. HOURLY
+2. DAILY
+3. MONTHLY
+
+depending on available metric granularity for the Incident Environment.
 
 Retrieve associated:
 

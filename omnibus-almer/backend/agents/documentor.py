@@ -12,27 +12,35 @@ class DocumentorAgent(BaseAgent):
         return DOCUMENTOR_QUERY
 
     def _get_query_params(self, input_data: dict) -> dict:
-        return {"iteration_name": input_data.get("iteration", "Sprint 24")}
+        return {"iteration_name": input_data.get("iteration", "Sprint 1 - Sample Management")}
 
     def _get_system_prompt(self) -> str:
         return DOCUMENTOR_SYSTEM
 
     def _build_prompt(self, input_data: dict, graph_context: list[dict]) -> str:
-        work_items = []
-        doc_sections = []
+        seen_wi: set[str] = set()
+        seen_docs: set[str] = set()
+        work_items: list[str] = []
+        doc_sections: list[str] = []
 
         for record in graph_context:
-            if "wi_title" in record:
-                work_items.append(
-                    f"- [{record.get('wi_type', 'Story')}] {record['wi_title']} ({record.get('wi_state', 'Done')})"
-                )
-            if "doc_heading" in record:
-                doc_sections.append(f"- {record.get('doc_name', '')}: {record['doc_heading']}")
+            if record.get("wi_title"):
+                key = record["wi_title"]
+                if key not in seen_wi:
+                    seen_wi.add(key)
+                    work_items.append(
+                        f"- [{record.get('wi_type', 'Story')}] {record['wi_title']} ({record.get('wi_state', 'Done')})"
+                    )
+            if record.get("doc_heading"):
+                key = f"{record.get('doc_name', '')}|{record['doc_heading']}"
+                if key not in seen_docs:
+                    seen_docs.add(key)
+                    doc_sections.append(f"- {record.get('doc_name', '')}: {record['doc_heading']}")
 
         report_type = input_data.get("reportType", "sprint_report")
         return DOCUMENTOR_USER.format(
             report_type=report_type,
-            iteration=input_data.get("iteration", "Sprint 24"),
+            iteration=input_data.get("iteration", "Sprint 1 - Sample Management"),
             work_items="\n".join(work_items) or "No work items found.",
             doc_sections="\n".join(doc_sections) or "No documentation sections affected.",
         )
@@ -49,7 +57,7 @@ class DocumentorAgent(BaseAgent):
             payload={
                 "content": llm_response,
                 "report_type": report_type,
-                "iteration": input_data.get("iteration", "Sprint 24"),
+                "iteration": input_data.get("iteration", "Sprint 1 - Sample Management"),
             },
             metadata={"work_items_included": len([r for r in graph_context if "wi_title" in r])},
         )

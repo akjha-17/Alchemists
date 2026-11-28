@@ -90,3 +90,45 @@ npm run dev
 | Documentor | Sprint reports & release notes | Yes |
 | Release Planner | Deployment plans | Yes |
 | Log Analyzer | Flow fragility analysis | Yes |
+
+
+
+## Setup Commands
+
+```shell
+docker run -d `
+  --name omnibus-oracle-neo4j `
+  -p 7474:7474 `
+  -p 7687:7687 `
+  -e NEO4J_AUTH=neo4j/omnibus-oracle-2026 `
+  neo4j:5-community
+docker cp .\omnibus-almer\docs\poc_test_data\flow_metrics_daily.csv omnibus-oracle-neo4j:/var/lib/neo4j/import/
+docker cp .\omnibus-almer\docs\poc_test_data\flow_metric_exceptions.csv omnibus-oracle-neo4j:/var/lib/neo4j/import/
+
+docker run -d `
+   --name omnibus-opa `
+   -p 8181:8181 `
+   -v "C:\projects\omnibus-almer\opa\policies:/policies" `
+   openpolicyagent/opa:latest `
+   run --server --addr :8181 /policies
+```
+
+## External Speaker
+
+### 6-part agent formula:
+- Role
+- Task
+- Context
+- Rules
+- Output format
+- Review
+
+### Innovation loop
+- Understand problem
+- Better questions
+- Multiple solution options
+- challenge assumptions
+- identify risks
+- build small prototype
+- test & validate
+- improve workflow

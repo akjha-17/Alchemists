@@ -14,6 +14,8 @@ const agentDependencies: Record<string, string[]> = {
   Documentor: ['Iterations', 'Work Items', 'Pull Requests'],
   ReleasePlanner: ['Iterations', 'Pipelines', 'Artifacts'],
   LogAnalyzer: ['Flow Metrics', 'Methods', 'Incidents'],
+  SupportAgent: ['Incidents', 'Flows', 'Flow Metrics', 'Releases', 'Work Items'],
+
 }
 
 const agentOutputs: Record<string, string[]> = {
@@ -25,23 +27,45 @@ const agentOutputs: Record<string, string[]> = {
   Documentor: ['Sprint Reports', 'Release Notes', 'Doc Updates'],
   ReleasePlanner: ['Deployment Plans', 'Rollback Plans', 'Release Changes'],
   LogAnalyzer: ['Fragility Reports', 'Anomaly Alerts', 'Trend Analysis'],
+  SupportAgent: ['Investigation Reports', 'Probable Causes', 'Recommended Actions'],
+
 }
 
 interface Props {
   agent: AgentNodeData | null
   onClose: () => void
   onUpdateSubAgents?: (agentName: string, subAgents: SubAgent[]) => void
+  onDeleteAgent?: (agentName: string) => void
 }
 
-export default function AgentDetailPanel({ agent, onClose, onUpdateSubAgents }: Props) {
+const BUILTIN_AGENTS = new Set(['WIConstructor', 'PromptEngineer', 'FunctionalReviewer', 'SecurityReviewer', 'TestCaseConstructor', 'Documentor', 'ReleasePlanner', 'LogAnalyzer', 'SupportAgent'])
+
+export default function AgentDetailPanel({ agent, onClose, onUpdateSubAgents, onDeleteAgent }: Props) {
   const navigate = useNavigate()
   const [newSub, setNewSub] = useState({ name: '', description: '' })
   const [connectFrom, setConnectFrom] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [executing, setExecuting] = useState(false)
   const [execResult, setExecResult] = useState<string | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   if (!agent) return null
+
+  const isDynamic = !BUILTIN_AGENTS.has(agent.name)
+
+  const handleDelete = async () => {
+    if (!confirm(`Delete agent "${agent.displayName}"? This cannot be undone.`)) return
+    setDeleting(true)
+    try {
+      await api.unregisterAgent(agent.name)
+      onDeleteAgent?.(agent.name)
+      onClose()
+    } catch (e: any) {
+      setExecResult(`Delete failed: ${e.message}`)
+    } finally {
+      setDeleting(false)
+    }
+  }
 
   const deps = agentDependencies[agent.name] || []
   const outputs = agentOutputs[agent.name] || []
@@ -177,7 +201,12 @@ export default function AgentDetailPanel({ agent, onClose, onUpdateSubAgents }: 
                     <Cpu className="w-8 h-8" style={{ color: agent.glowColor }} />
                   </motion.div>
                   <div>
-                    <h2 className="text-2xl font-bold text-white">{agent.displayName}</h2>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-2xl font-bold text-white">{agent.displayName}</h2>
+                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${isDynamic ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/30'}`}>
+                        {isDynamic ? 'CUSTOM' : 'BUILT-IN'}
+                      </span>
+                    </div>
                     <p className="text-sm text-omnibus-muted mt-1">{agent.description}</p>
                   </div>
                 </div>
@@ -399,6 +428,18 @@ export default function AgentDetailPanel({ agent, onClose, onUpdateSubAgents }: 
                 >
                   Full View →
                 </motion.button>
+                {isDynamic && (
+                  <motion.button
+                    onClick={handleDelete}
+                    disabled={deleting}
+                    className="px-4 py-3 rounded-xl font-semibold text-red-400 border border-red-500/20 hover:border-red-500/50 hover:bg-red-500/10 transition-colors flex items-center gap-2"
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                  >
+                    {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                    Delete
+                  </motion.button>
+                )}
               </div>
             </div>
           </motion.div>

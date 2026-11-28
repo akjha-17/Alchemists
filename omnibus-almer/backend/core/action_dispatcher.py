@@ -15,6 +15,7 @@ ACTION_POLICY_MAP = {
     ActionType.STORE_SPRINT_REPORT: "omnibus/actions",
     ActionType.STORE_DEPLOYMENT_PLAN: "omnibus/deployment",
     ActionType.STORE_ANALYSIS: "omnibus/actions",
+    ActionType.STORE_INVESTIGATION: "omnibus/actions",
 }
 
 
@@ -59,6 +60,7 @@ class ActionDispatcher:
             ActionType.STORE_SPRINT_REPORT,
             ActionType.STORE_DEPLOYMENT_PLAN,
             ActionType.STORE_ANALYSIS,
+            ActionType.STORE_INVESTIGATION,
         ):
             return self._store_internal(action)
         elif action.action_type in (

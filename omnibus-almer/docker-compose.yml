@@ -26,11 +26,13 @@ services:
       - "8181:8181"
     command: run --server --addr :8181 /policies
     volumes:
-      - ./opa/policies:/policies
+      - C:\tic-novate2\Alchemists\omnibus-almer\opa\policies:/policies
+
 
   backend:
     build: ./backend
-    container_name: omnibus-backend
+    image: almer-demo-svc:latest
+    container_name: almer-svc
     ports:
       - "8000:8000"
     environment:
@@ -38,10 +40,10 @@ services:
       - NEO4J_USER=neo4j
       - NEO4J_PASSWORD=omnibus2026
       - OPA_URL=http://opa:8181
-      - OPENAI_API_KEY=${OPENAI_API_KEY:-sk-placeholder}
-      - ADO_ORG_URL=${ADO_ORG_URL:-https://dev.azure.com/omnibus-demo}
-      - ADO_PAT=${ADO_PAT:-placeholder}
-      - ADO_PROJECT=${ADO_PROJECT:-OmnibusDemo}
+    #   - OPENAI_API_KEY=${OPENAI_API_KEY:-sk-placeholder}
+    #   - ADO_ORG_URL=${ADO_ORG_URL:-https://dev.azure.com/omnibus-demo}
+    #   - ADO_PAT=${ADO_PAT:-placeholder}
+    #   - ADO_PROJECT=${ADO_PROJECT:-OmnibusDemo}
     depends_on:
       neo4j:
         condition: service_healthy
@@ -52,7 +54,8 @@ services:
 
   frontend:
     build: ./frontend
-    container_name: omnibus-frontend
+    image: almer-demo-app:latest
+    container_name: almer-app
     ports:
       - "5173:5173"
     environment:

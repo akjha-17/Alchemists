@@ -7,21 +7,33 @@ import LiveGovernanceDemo from '../components/LiveGovernanceDemo'
 export default function Dashboard() {
   const [stats, setStats] = useState<any>(null)
   const [logs, setLogs] = useState<any[]>([])
+  const [agentCount, setAgentCount] = useState<number | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     Promise.all([
       api.getGraphStats().catch(() => ({ nodes: [], relationships: [] })),
       api.getLogs(10).catch(() => ({ records: [] })),
-    ]).then(([graphStats, logsData]) => {
+      api.getAgents().catch(() => [] as any[]),
+    ]).then(([graphStats, logsData, agents]) => {
       setStats(graphStats)
       setLogs(logsData.records || [])
+      setAgentCount(Array.isArray(agents) ? agents.length : 0)
       setLoading(false)
     })
   }, [])
 
   const totalNodes = stats?.nodes?.reduce((s: number, n: any) => s + (n.count || 0), 0) || 0
   const totalRels = stats?.relationships?.reduce((s: number, r: any) => s + (r.count || 0), 0) || 0
+
+  // Derive stats from graph node counts
+  const getNodeCount = (label: string) => stats?.nodes?.find((n: any) => n.label === label)?.count || 0
+  const wiCount = getNodeCount('WorkItem')
+  const prCount = getNodeCount('PullRequest')
+  const findingsCount = getNodeCount('SecurityFinding')
+  const flowCount = getNodeCount('Flow')
+  const iterCount = getNodeCount('Iteration')
+  const policyCount = stats?.relationships ? 5 : 4  // 5 rego files
 
   return (
     <div className="space-y-8 animate-fade-in">
@@ -47,7 +59,7 @@ export default function Dashboard() {
           <h3 className="text-lg font-semibold text-white">ALMEer</h3>
           <p className="text-sm text-omnibus-muted mt-1">Application & Agent Plane</p>
           <div className="mt-4 flex items-center gap-4">
-            <div className="text-2xl font-bold text-indigo-400">8</div>
+            <div className="text-2xl font-bold text-indigo-400">{loading || agentCount === null ? '...' : agentCount}</div>
             <div className="text-xs text-omnibus-muted">Active Agents</div>
           </div>
         </Link>
@@ -79,7 +91,7 @@ export default function Dashboard() {
           <h3 className="text-lg font-semibold text-white">Omnibus Sentinel</h3>
           <p className="text-sm text-omnibus-muted mt-1">Governance & Control Plane</p>
           <div className="mt-4 flex items-center gap-4">
-            <div className="text-2xl font-bold text-emerald-400">4</div>
+            <div className="text-2xl font-bold text-emerald-400">{policyCount}</div>
             <div className="text-xs text-omnibus-muted">Active Policies</div>
           </div>
         </Link>
@@ -89,23 +101,23 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="glass-card p-4">
           <div className="text-sm text-omnibus-muted">Work Items</div>
-          <div className="text-2xl font-bold text-white mt-1">12</div>
-          <div className="text-xs text-emerald-400 mt-1">3 iterations</div>
+          <div className="text-2xl font-bold text-white mt-1">{loading ? '...' : wiCount}</div>
+          <div className="text-xs text-emerald-400 mt-1">{iterCount} iterations</div>
         </div>
         <div className="glass-card p-4">
           <div className="text-sm text-omnibus-muted">Pull Requests</div>
-          <div className="text-2xl font-bold text-white mt-1">6</div>
-          <div className="text-xs text-amber-400 mt-1">1 active</div>
+          <div className="text-2xl font-bold text-white mt-1">{loading ? '...' : prCount}</div>
+          <div className="text-xs text-amber-400 mt-1">Linked to WIs</div>
         </div>
         <div className="glass-card p-4">
           <div className="text-sm text-omnibus-muted">Security Findings</div>
-          <div className="text-2xl font-bold text-white mt-1">6</div>
-          <div className="text-xs text-red-400 mt-1">1 critical</div>
+          <div className="text-2xl font-bold text-white mt-1">{loading ? '...' : findingsCount}</div>
+          <div className="text-xs text-red-400 mt-1">{findingsCount > 0 ? 'Active' : 'None'}</div>
         </div>
         <div className="glass-card p-4">
-          <div className="text-sm text-omnibus-muted">Flow Fragility</div>
-          <div className="text-2xl font-bold text-white mt-1">0.82</div>
-          <div className="text-xs text-red-400 mt-1">High risk detected</div>
+          <div className="text-sm text-omnibus-muted">Flows Monitored</div>
+          <div className="text-2xl font-bold text-white mt-1">{loading ? '...' : flowCount}</div>
+          <div className="text-xs text-cyan-400 mt-1">Daily metrics tracked</div>
         </div>
       </div>
 

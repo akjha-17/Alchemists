@@ -6,6 +6,7 @@ from agents.test_case_constructor import TestCaseConstructorAgent
 from agents.documentor import DocumentorAgent
 from agents.release_planner import ReleasePlannerAgent
 from agents.log_analyzer import LogAnalyzerAgent
+from agents.support_agent import SupportAgent
 from agents.base_agent import BaseAgent
 
 
@@ -18,6 +19,7 @@ AGENT_REGISTRY: dict[str, BaseAgent] = {
     "Documentor": DocumentorAgent(),
     "ReleasePlanner": ReleasePlannerAgent(),
     "LogAnalyzer": LogAnalyzerAgent(),
+    "SupportAgent": SupportAgent(),
 }
 
 
@@ -46,5 +48,6 @@ def _get_description(name: str) -> str:
         "Documentor": "Produces sprint reports and release notes by consolidating all work items and documentation changes in an iteration.",
         "ReleasePlanner": "Creates deployment plans mapping changed components to pipelines and environments with rollback strategies.",
         "LogAnalyzer": "Analyzes production flow metrics to identify fragile paths, anomalies, and correlate with incidents.",
+        "SupportAgent": "Investigates incidents by correlating historical context, operational metrics, and release information from the knowledge graph.",
     }
     return descriptions.get(name, "")
