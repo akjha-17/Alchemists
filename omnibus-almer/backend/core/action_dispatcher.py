@@ -45,7 +45,7 @@ class ActionDispatcher:
 
         # 4. Execute if allowed
         if evaluation.result == PolicyResult.ALLOW:
-            exec_result = await self._execute_action(action)
+            exec_result = await self._execute_action(action)  # type: ignore[misc]
         else:
             exec_result = f"DENIED: {evaluation.reason}"
 
@@ -68,7 +68,7 @@ class ActionDispatcher:
             ActionType.ADD_PR_COMMENT,
             ActionType.CREATE_BUG,
         ):
-            return self._execute_external(action)
+            return await self._execute_external(action)
         return "UNKNOWN_ACTION"
 
     def _store_internal(self, action: Action) -> str:
@@ -94,9 +94,33 @@ class ActionDispatcher:
         graph_service.execute_write(query, params)
         return "STORED"
 
-    def _execute_external(self, action: Action) -> str:
-        """Execute external action (Azure DevOps). For POC, simulates success."""
-        # In production, this calls azure_devops integration
+    async def _execute_external(self, action: Action) -> str:
+        """Execute external action via Azure DevOps REST API."""
+        from integrations.azure_devops import AzureDevOpsClient
+        ado = AzureDevOpsClient()
+
+        if action.action_type in (ActionType.CREATE_WORK_ITEM, ActionType.CREATE_BUG):
+            result = await ado.create_work_item(
+                wi_type=action.payload.get("work_item_type", "Product Backlog Item"),
+                title=action.payload.get("title", "Work Item from Agent"),
+                description=action.payload.get("description", ""),
+                acceptance_criteria=action.payload.get("acceptance_criteria", ""),
+            )
+            if result.get("id") and str(result["id"]) != "MOCK-WI-999":
+                return f"ADO_CREATED:#{result['id']} | {result.get('url', '')}"
+            if result.get("status") == "simulated":
+                return f"SIMULATED (no PAT configured): {result}"
+            return f"ADO_ERROR:{result.get('error', result)}"
+
+        if action.action_type == ActionType.ADD_PR_COMMENT:
+            result = await ado.add_pr_comment(
+                pr_id=action.payload.get("pr_id", ""),
+                comment=action.payload.get("comment", action.payload.get("content", "")),
+            )
+            if result.get("id"):
+                return f"ADO_COMMENT_ADDED:#{result['id']}"
+            return f"ADO_ERROR:{result.get('error', result)}"
+
         return f"EXECUTED_EXTERNAL:{action.action_type}"
 
 
